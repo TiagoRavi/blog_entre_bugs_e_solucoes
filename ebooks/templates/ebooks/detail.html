@@ -9,8 +9,14 @@
 {{ ebook.title }} | Ebook | Entre Bugs e Soluções
 {% endblock %}
 
+{% block meta_description %}{{ ebook.short_description|striptags|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ ebook.title }}{% endblock %}
+{% block og_description %}{{ ebook.short_description|striptags|truncatechars:155 }}{% endblock %}
+{% block twitter_title %}{{ ebook.title }}{% endblock %}
+{% block twitter_description %}{{ ebook.short_description|striptags|truncatechars:155 }}{% endblock %}
+
 {% block content %}
-<main class="ebooks-page ebook-detail-page">
+<div class="ebooks-page ebook-detail-page">
 
     <article class="ebook-landing">
 
@@ -23,6 +29,8 @@
                         <img
                             src="{{ ebook.cover.url }}"
                             alt="Capa do ebook {{ ebook.title }}"
+                            width="400"
+                            height="600"
                         >
                     </div>
 
@@ -105,6 +113,7 @@
                             {% if ebook.google_drive_url %}
                                 <a
                                     href="{% url 'ebooks:download' category_slug=ebook.category.slug slug=ebook.slug %}"
+                                    data-ebook-download="{{ ebook.slug }}"
                                     class="ebook-download-button"
                                 >
                                     Baixar grátis
@@ -117,10 +126,23 @@
                                     href="{{ ebook.purchase_url }}"
                                     class="ebook-purchase-button"
                                     target="_blank"
-                                    rel="noopener noreferrer"
+                                    {% if ebook.purchase_is_affiliate %}
+                                        rel="sponsored nofollow noopener noreferrer"
+                                        data-affiliate="ebook"
+                                    {% else %}
+                                        rel="noopener noreferrer"
+                                    {% endif %}
                                 >
                                     Comprar ebook
                                 </a>
+
+                                {% if ebook.purchase_is_affiliate %}
+                                    <p class="ebook-hero__note">
+                                        Link de afiliado: o blog pode receber
+                                        comissão pela compra, sem custo extra
+                                        para você.
+                                    </p>
+                                {% endif %}
                             {% endif %}
 
                         </div>
@@ -191,6 +213,7 @@
 
                         <a
                             href="{% url 'ebooks:download' category_slug=ebook.category.slug slug=ebook.slug %}"
+                                    data-ebook-download="{{ ebook.slug }}"
                             class="ebook-download-button"
                         >
                             Baixar ebook gratuitamente
@@ -226,5 +249,5 @@
 
     </article>
 
-</main>
+</div>
 {% endblock %}

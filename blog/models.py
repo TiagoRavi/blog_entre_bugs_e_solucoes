@@ -4,7 +4,7 @@ from cloudinary.models import CloudinaryField
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.html import strip_tags
 from django.utils.text import Truncator, slugify
 from tinymce.models import HTMLField
@@ -60,7 +60,7 @@ class Category(models.Model):
 # ======================================================
 class CTA(models.Model):
     """
-    Call To Action reutilizável para SEO interno.
+    Call To Action reutilizável: link interno (SEO) ou de afiliado.
     """
 
     title = models.CharField(
@@ -90,6 +90,15 @@ class CTA(models.Model):
         verbose_name="Abrir em nova aba"
     )
 
+    is_affiliate = models.BooleanField(
+        default=False,
+        verbose_name="Link de afiliado",
+        help_text=(
+            "Marque se o link gera comissão. O link recebe "
+            'rel="sponsored nofollow" e um aviso visível.'
+        ),
+    )
+
     is_active = models.BooleanField(
         default=True,
         verbose_name="Ativo"
@@ -106,6 +115,19 @@ class CTA(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+    @property
+    def link_rel(self) -> str:
+        """Valor do atributo rel conforme o tipo de link."""
+        rel = []
+
+        if self.is_affiliate:
+            rel += ["sponsored", "nofollow"]
+
+        if self.open_in_new_tab:
+            rel += ["noopener", "noreferrer"]
+
+        return " ".join(rel)
 
 # ======================================================
 # QUERYSET
@@ -186,6 +208,16 @@ class Post(models.Model):
         verbose_name="Imagem de destaque",
         blank=True,
         null=True,
+    )
+
+    has_affiliate_links = models.BooleanField(
+        default=False,
+        verbose_name="Contém links de afiliado",
+        help_text=(
+            "Exibe no topo do artigo o aviso de que alguns links "
+            "geram comissão (exigido por programas de afiliados e pela "
+            "transparência com o leitor)."
+        ),
     )
 
     # 🎥 YouTube
@@ -307,7 +339,11 @@ class Post(models.Model):
     # URL CANÔNICA
     # ==================================================
     def get_absolute_url(self) -> str:
-        return reverse("blog:post_detail", args=[self.slug])
+        # O slug do Post é sempre o original em português. Sem o
+        # override, um admin/robô com navegador em inglês geraria
+        # /en/posts/<slug-pt>/ (404) no sitemap e no IndexNow.
+        with translation.override(settings.LANGUAGE_CODE):
+            return reverse("blog:post_detail", args=[self.slug])
     
     
 # ======================================================

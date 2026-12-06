@@ -33,7 +33,7 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 
 # =========================================================
-# DATABASE (SQLITE LOCAL)
+# DATABASE (POSTGRES — container `db` ou Postgres local)
 # =========================================================
 
 DATABASES = {
@@ -46,6 +46,15 @@ DATABASES = {
         "PORT": os.getenv("POSTGRES_PORT", "5432"),
     }
 }
+
+# =========================================================
+# MONETIZAÇÃO / INTEGRAÇÕES DESLIGADAS EM DEV
+# =========================================================
+# Nunca carregar AdSense/Analytics localmente: impressões e cliques
+# próprios contam como tráfego inválido e podem suspender a conta.
+ADSENSE_CLIENT_ID = os.getenv("ADSENSE_CLIENT_ID_DEV", "")
+GA_MEASUREMENT_ID = ""
+INDEXNOW_ENABLED = False
 
 # =========================================================
 # CACHE LOCAL

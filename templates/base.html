@@ -14,7 +14,8 @@
 
     <title>{% block title %}Entre Bugs e Soluções{% endblock %}</title>
 
-    <!-- Google tag (gtag.js) e Consent Mode -->
+    {% if GA_MEASUREMENT_ID or ADSENSE_CLIENT_ID %}
+    <!-- Consent Mode v2: tudo negado até o visitante escolher -->
     <script>
         window.dataLayer = window.dataLayer || [];
 
@@ -22,17 +23,20 @@
             window.dataLayer.push(arguments);
         }
 
-        gtag('js', new Date());
-
-        // Negar consentimento até existir uma preferência válida.
         gtag('consent', 'default', {
             analytics_storage: 'denied',
             ad_storage: 'denied',
             ad_user_data: 'denied',
-            ad_personalization: 'denied'
+            ad_personalization: 'denied',
+            // Dá tempo para um CMP (ex.: mensagem de privacidade do
+            // Google no AdSense) atualizar o consentimento.
+            wait_for_update: 500
         });
 
-        // Reaplicar a preferência previamente salva.
+        // Sem consentimento, remove identificadores de anúncios.
+        gtag('set', 'ads_data_redaction', true);
+
+        // Reaplica a preferência salva pelo banner de cookies.
         try {
             const savedConsent = localStorage.getItem('cookie_consent');
 
@@ -50,22 +54,33 @@
         } catch (error) {
             // Mantém o consentimento negado se o armazenamento falhar.
         }
+
+        gtag('js', new Date());
+        {% if GA_MEASUREMENT_ID %}gtag('config', '{{ GA_MEASUREMENT_ID|escapejs }}');{% endif %}
     </script>
+    {% endif %}
 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z2V7ET28GR"></script>
+    {% if GA_MEASUREMENT_ID %}
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ GA_MEASUREMENT_ID|urlencode }}"></script>
+    {% endif %}
 
-    <!-- Google AdSense -->
+    {% if ADSENSE_CLIENT_ID %}
+    <!-- Google AdSense (anúncios automáticos + blocos manuais) -->
     <script
         async
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5960956644380983"
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ADSENSE_CLIENT_ID|urlencode }}"
         crossorigin="anonymous">
     </script>
+    {% endif %}
 
     <!-- Descrição da página -->
     <meta
         name="description"
         content="{% block meta_description %}Blog sobre programação e soluções reais{% endblock %}"
     >
+
+    {% block meta_robots %}{% endblock %}
 
     <!-- URL canônica -->
     <link
@@ -89,7 +104,7 @@
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta
         property="og:image"
-        content="{% block og_image %}{% static 'img/logo.webp' %}{% endblock %}"
+        content="{% block og_image %}{{ SITE_URL }}{% static 'img/logo.webp' %}{% endblock %}"
     >
 
     <!-- Twitter Cards -->
@@ -104,7 +119,7 @@
     >
     <meta
         name="twitter:image"
-        content="{% block twitter_image %}{% static 'img/logo.webp' %}{% endblock %}"
+        content="{% block twitter_image %}{{ SITE_URL }}{% static 'img/logo.webp' %}{% endblock %}"
     >
 
     <!-- Favicon -->
@@ -115,14 +130,14 @@
 
     <!-- Head extra por página -->
     {% block extra_head %}{% endblock %}
-
-    <!-- Botão flutuante de configurações de cookies -->
-    {% include "includes/cookie_button.html" %}
 </head>
 
 <body>
     <!-- Banner de cookies -->
     {% include "includes/cookie_banner.html" %}
+
+    <!-- Botão flutuante de configurações de cookies -->
+    {% include "includes/cookie_button.html" %}
 
     <!-- Cabeçalho -->
     {% include "includes/header.html" %}
@@ -139,6 +154,7 @@
     <script src="{% static 'js/cookies.js' %}" defer></script>
     <script src="{% static 'js/menu-submenu.js' %}" defer></script>
     <script src="{% static 'js/search.js' %}" defer></script>
+    <script src="{% static 'js/tracking.js' %}" defer></script>
 
     <!-- JavaScript específico por página -->
     {% block extra_scripts %}{% endblock %}

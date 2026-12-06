@@ -1,9 +1,10 @@
 {% load static %}
 {% load cloudinary_extras %}
+{% load i18n %}
 
 {% if related_posts %}
 <section class="post-related">
-  <h2 class="post-related-title">Continue lendo</h2>
+  <h2 class="post-related-title">{% translate "Continue lendo" %}</h2>
 
   <div class="post-related-grid">
     {% for related in related_posts %}
@@ -14,7 +15,7 @@
 
           <img
             src="{{ image_url }}"
-            alt="{{ related.title }}"
+            alt="{{ related.card_title|default:related.title }}"
             class="post-image"
             loading="lazy"
             width="400"
@@ -30,8 +31,8 @@
           </time>
 
           <h3 class="post-card-title">
-            <a href="{% url 'blog:post_detail' related.slug %}">
-              {{ related.title }}
+            <a href="{{ related.card_url|default:related.get_absolute_url }}">
+              {{ related.card_title|default:related.title }}
             </a>
           </h3>
         </div>

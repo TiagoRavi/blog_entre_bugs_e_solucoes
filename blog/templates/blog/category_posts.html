@@ -1,6 +1,7 @@
 
 {% extends "base.html" %}
 {% load i18n %}
+{% load monetization %}
 
 {% block title %}
 {{ category.name }} | Entre Bugs e Soluções
@@ -14,10 +15,11 @@
 
 <section class="posts-section container">
 
-    <h1>{{ category.name }}</h1>
+    <h1 class="blog-title">{{ category.name }}</h1>
 
     {% if posts %}
         {% include "blog/includes/post_grid.html" %}
+        {% adsense_slot "post_list" %}
         {% include "blog/includes/pagination.html" %}
     {% else %}
         <p>{% trans "Nenhum post nesta categoria ainda." %}</p>

@@ -1,0 +1,30 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Checagens do Django
+        run: python manage.py check --settings=config.settings.test
+
+      - name: Migrações em dia
+        run: python manage.py makemigrations --check --dry-run --settings=config.settings.test
+
+      - name: Testes
+        run: python manage.py test --settings=config.settings.test

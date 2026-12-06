@@ -1,38 +1,32 @@
-
 {% load i18n %}
+
+{% comment %}
+    O iframe é sempre inserido via JavaScript (static/js/cookies.js):
+    - automaticamente, se o visitante já aceitou cookies;
+    - ao clicar no botão, que registra o aceite e carrega o vídeo.
+    Decidir isso no servidor (request.COOKIES) quebrava o cache da página:
+    a versão salva no cache valia para todos os visitantes.
+{% endcomment %}
 
 {% if post.youtube_video_id %}
 <section class="post-video">
     <div class="post-video__wrapper">
+        <div
+            class="video-placeholder"
+            data-video-id="{{ post.youtube_video_id }}"
+            data-video-title="{% translate 'Vídeo do YouTube' %}"
+        >
+            <p>
+                {% translate "Este vídeo é hospedado no YouTube e pode usar cookies." %}
+            </p>
 
-        {% if request.COOKIES.cookie_consent == "accepted" %}
-            <iframe
-                src="https://www.youtube-nocookie.com/embed/{{ post.youtube_video_id }}"
-                title="{% trans 'Vídeo do YouTube' %}"
-                loading="lazy"
-                referrerpolicy="strict-origin-when-cross-origin"
-                frameborder="0"
-                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen
-            ></iframe>
-        {% else %}
-            <div
-                class="video-placeholder"
-                data-video-id="{{ post.youtube_video_id }}"
+            <button
+                type="button"
+                class="accept-cookies-and-load-video"
             >
-                <p>
-                    {% trans "Este vídeo é hospedado no YouTube e pode usar cookies." %}
-                </p>
-
-                <button
-                    type="button"
-                    class="accept-cookies-and-load-video"
-                >
-                    {% trans "Aceitar cookies e carregar vídeo" %}
-                </button>
-            </div>
-        {% endif %}
-
+                {% translate "Aceitar cookies e carregar vídeo" %}
+            </button>
+        </div>
     </div>
 </section>
 {% endif %}

@@ -1,0 +1,12 @@
+{% load i18n %}
+{% if post.has_affiliate_links %}
+<aside class="affiliate-disclosure" role="note">
+    <strong>{% translate "Transparência:" %}</strong>
+    {% blocktranslate trimmed %}
+        este artigo contém links de afiliado. Se você comprar por eles,
+        o blog pode receber uma comissão, sem custo extra para você.
+        A recomendação é independente da comissão.
+    {% endblocktranslate %}
+    <a href="{% url 'pages:disclaimer' %}">{% translate "Saiba mais" %}</a>.
+</aside>
+{% endif %}

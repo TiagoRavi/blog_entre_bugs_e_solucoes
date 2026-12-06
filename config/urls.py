@@ -3,8 +3,8 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.conf.urls.i18n import i18n_patterns
-from django.views.generic import TemplateView, RedirectView
-from django.http import JsonResponse, HttpResponse
+from django.views.generic import TemplateView
+from django.http import HttpResponse, HttpResponsePermanentRedirect, JsonResponse
 from django.contrib.sitemaps.views import sitemap
 from django.contrib.staticfiles.storage import staticfiles_storage
 from pages.language import switch_language
@@ -40,9 +40,29 @@ def indexnow_key(_request):
     )
 
 
+def favicon(_request):
+    """
+    Redireciona para o favicon versionado.
+
+    A URL é calculada na requisição, não na importação do módulo:
+    em produção ela depende do manifest do collectstatic, e calcular
+    na importação quebrava qualquer comando (ex.: migrate) rodado
+    antes do collectstatic.
+    """
+    return HttpResponsePermanentRedirect(staticfiles_storage.url("favicon.ico"))
+
+
 def ads_txt(_request):
+    """
+    ads.txt gerado a partir de ADSENSE_CLIENT_ID (ca-pub-XXXX → pub-XXXX).
+    """
+    publisher_id = settings.ADSENSE_CLIENT_ID.removeprefix("ca-")
+
+    if not publisher_id:
+        return HttpResponse("", content_type="text/plain")
+
     return HttpResponse(
-        "google.com, pub-5960956644380983, DIRECT, f08c47fec0942fa0",
+        f"google.com, {publisher_id}, DIRECT, f08c47fec0942fa0\n",
         content_type="text/plain",
     )
 
@@ -113,13 +133,7 @@ urlpatterns = [
     path("newsletter/", include("newsletter.urls")),
 
     # FAVICON
-    path(
-        "favicon.ico",
-        RedirectView.as_view(
-            url=staticfiles_storage.url("favicon.ico"),
-            permanent=True,
-        ),
-    ),
+    path("favicon.ico", favicon, name="favicon"),
 ]
 
 

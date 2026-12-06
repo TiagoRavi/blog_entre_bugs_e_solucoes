@@ -9,7 +9,7 @@
         src="{% static 'img/logo.webp' %}"
         alt="{% translate 'Entre Bugs e Soluções' %}"
         class="site-logo"
-        loading="lazy"
+        fetchpriority="high"
       >
     </a>
 
@@ -87,10 +87,9 @@
       <!-- Seletor de idioma -->
       <form
         action="{% url 'switch_language' %}"
-        method="post"
+        method="get"
         class="language-selector"
       >
-        {% csrf_token %}
 
         <input
           type="hidden"

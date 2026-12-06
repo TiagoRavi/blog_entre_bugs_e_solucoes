@@ -44,15 +44,25 @@ PAGE_ROUTES = {
 
 
 def switch_language(request):
-    if request.method != "POST":
+    """
+    Redireciona para a versão da página atual no idioma escolhido.
+
+    Aceita GET: a view não altera nenhum estado (o idioma vem da URL),
+    então não precisa de token CSRF. Sem o token no cabeçalho, as
+    páginas deixam de variar por cookie e o cache volta a funcionar.
+    POST continua aceito por compatibilidade.
+    """
+    data = request.POST if request.method == "POST" else request.GET
+
+    if "language" not in data:
         return redirect("blog:home")
 
-    language = request.POST.get("language", "pt-br").lower()
+    language = data.get("language", "pt-br").lower()
 
     if not check_for_language(language):
         language = "pt-br"
 
-    current_path = request.POST.get("current_path", "/").split("?")[0]
+    current_path = data.get("current_path", "/").split("?")[0]
     current_path = "/" + current_path.lstrip("/")
 
     now = timezone.now()

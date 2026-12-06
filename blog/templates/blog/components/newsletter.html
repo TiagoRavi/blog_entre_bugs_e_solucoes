@@ -8,25 +8,29 @@
     </p>
 
     <div class="sib-form newsletter-brevo">
-        <div id="sib-form-container" class="sib-form-container">
-            <div id="sib-container" class="sib-container--large sib-container--vertical">
+        <div class="sib-form-container">
+            <div class="sib-container sib-container--large sib-container--vertical">
 
+                {% comment %}
+                    Sem {% csrf_token %}: o formulário é enviado para a Brevo
+                    (outro domínio). O token CSRF do site não pode vazar
+                    para terceiros, e incluí-lo fazia todas as páginas
+                    variarem por cookie, anulando o cache.
+                {% endcomment %}
                 <form
-                    id="sib-form"
+                    class="sib-form"
                     method="POST"
                     action="https://2ca361f2.sibforms.com/serve/MUIFAPngvZ_7hmMDMxa1yshGu2c3hkvydY4kpws525k60o8Y2RMAPf7QhI2Z4DBGyERf6nXOM-uU-qqNLSKDey1IKoEnVPYfBAOLhMACQjHnOmK5kUpSlIRU6QtyPuLwTLnfDglM_f-KrnM9UMVlcRQ5EITCV27gNtL46YvYfccQTdh7XpyU2ZdvpwPjQL3RrITfZhp_HWBKe_2S"
                 >
-                    {% csrf_token %}
-
                     <div class="newsletter-brevo-field">
-                        <label class="sr-only" for="newsletter-brevo-email">
+                        <label class="sr-only" for="newsletter-email-{{ form_id|default:'main' }}">
                             Seu e-mail
                         </label>
 
                         <input
                             class="newsletter-brevo-input"
                             type="email"
-                            id="newsletter-brevo-email"
+                            id="newsletter-email-{{ form_id|default:'main' }}"
                             name="EMAIL"
                             autocomplete="email"
                             maxlength="254"
@@ -40,10 +44,10 @@
                     </p>
 
                     <div class="newsletter-brevo-consent">
-                        <label for="newsletter-brevo-optin">
+                        <label for="newsletter-optin-{{ form_id|default:'main' }}">
                             <input
                                 type="checkbox"
-                                id="newsletter-brevo-optin"
+                                id="newsletter-optin-{{ form_id|default:'main' }}"
                                 name="OPT_IN"
                                 value="1"
                                 required
