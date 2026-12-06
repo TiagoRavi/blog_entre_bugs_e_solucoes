@@ -30,7 +30,9 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
   - Os IDs de AdSense e GA vêm do settings (`ADSENSE_CLIENT_ID`, `GA_MEASUREMENT_ID`, `ADSENSE_SLOTS`). Em dev e test eles ficam vazios e nenhum script de anúncio carrega. Nunca escreva IDs direto no template.
   - Blocos de anúncio entram com `{% load monetization %}{% adsense_slot "nome" %}`. Bloco novo precisa de uma chave nova em `ADSENSE_SLOTS` e de CSS com `min-height` (para evitar CLS).
   - Todo link de afiliado leva `rel="sponsored nofollow"`. Os CTAs usam `CTA.link_rel`, e os ebooks usam `purchase_is_affiliate`.
-  - Posts com afiliado precisam de `has_affiliate_links=True`, que exibe o aviso de transparência.
+  - O conteúdo do post é exibido pelo filtro `prepare_content` (`blog/utils/content.py`), que troca `<h1>` por `<h2>` e põe `rel="sponsored nofollow"` nos links que batem com `AFFILIATE_LINK_PATTERNS` (settings). Rede de afiliado nova precisa de um padrão novo ali.
+  - O aviso de transparência aparece se `has_affiliate_links=True`, se o conteúdo tiver link de afiliado detectado ou se houver um CTA de afiliado ativo.
+  - `www.` redireciona com 301 para o domínio de `SITE_URL` (`config/middleware.py`).
   - `static/js/tracking.js` envia `affiliate_click` (qualquer `a[rel~=sponsored]`) e `ebook_download` ao GA4.
 - **SEO:**
   - Todo objeto com URL pública entra no sitemap (`blog/sitemaps.py`).

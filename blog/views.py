@@ -18,6 +18,7 @@ from django.views.generic import DetailView, ListView
 from ebooks.selectors import get_published_ebooks
 
 from .models import Category, Post, PostTranslation
+from .utils.content import contains_affiliate_links
 from .selectors import (
     get_latest_published_posts,
     get_posts_by_category,
@@ -354,6 +355,14 @@ class PostDetailView(DetailView):
             faqs = list(original_post.faqs.all())
 
         context["faqs"] = faqs
+
+        # Aviso de transparência: marcado no admin, detectado no
+        # conteúdo (AFFILIATE_LINK_PATTERNS) ou vindo de um CTA.
+        context["show_affiliate_disclosure"] = (
+            original_post.has_affiliate_links
+            or contains_affiliate_links(post.content)
+            or original_post.ctas.filter(is_active=True, is_affiliate=True).exists()
+        )
 
         site_url = getattr(
             settings,

@@ -1,4 +1,4 @@
-
+from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 from django.utils import timezone
@@ -78,6 +78,23 @@ class EbookSitemap(Sitemap):
 
     def lastmod(self, obj):
         return obj.updated_at
+
+
+class MainPagesSitemap(Sitemap):
+    """Home, listagem do blog e biblioteca de ebooks."""
+
+    protocol = "https"
+    changefreq = "daily"
+
+    def items(self):
+        return ["blog:home", "blog:post_list", "ebooks:index"]
+
+    def location(self, item):
+        with override(settings.LANGUAGE_CODE):
+            return reverse(item)
+
+    def priority(self, item):
+        return 1.0 if item == "blog:home" else 0.9
 
 
 class StaticPagesSitemap(Sitemap):

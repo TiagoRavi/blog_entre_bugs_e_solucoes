@@ -1422,3 +1422,15 @@ msgid "mais %(counter)s ebook"
 msgid_plural "mais %(counter)s ebooks"
 msgstr[0] "%(counter)s ebook más"
 msgstr[1] "%(counter)s ebooks más"
+
+#: templates/pages
+msgid "Como o Entre Bugs e Soluções coleta e usa dados: cookies, Google Analytics, Google AdSense, newsletter e links de afiliado."
+msgstr "Cómo Entre Bugs e Soluções recopila y usa datos: cookies, Google Analytics, Google AdSense, newsletter y enlaces de afiliado."
+
+#: templates/pages
+msgid "Termos de uso do Entre Bugs e Soluções: regras de uso do conteúdo, dos ebooks e dos links externos do blog."
+msgstr "Términos de uso de Entre Bugs e Soluções: reglas de uso del contenido, los ebooks y los enlaces externos del blog."
+
+#: templates/pages
+msgid "Aviso legal do Entre Bugs e Soluções: limites de responsabilidade do conteúdo, anúncios e links de afiliado."
+msgstr "Aviso legal de Entre Bugs e Soluções: límites de responsabilidad del contenido, los anuncios y los enlaces de afiliado."
