@@ -1,14 +1,13 @@
-from html import unescape
 
 from cloudinary.models import CloudinaryField
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone, translation
-from django.utils.html import strip_tags
-from django.utils.text import Truncator, slugify
+from django.utils.text import slugify
 from tinymce.models import HTMLField
 
+from .utils.text import make_excerpt
 from .utils.youtube import extract_youtube_id
 
 
@@ -305,9 +304,7 @@ class Post(models.Model):
         if self.excerpt or not self.content:
             return
         
-        self.excerpt = Truncator(
-            unescape(strip_tags(self.content))
-        ).chars(155)
+        self.excerpt = make_excerpt(self.content)
 
     def _sync_publication(self) -> None:
         if self.status == self.Status.PUBLISHED and not self.published_at:

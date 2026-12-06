@@ -29,6 +29,25 @@ main {
   width: 100%;
 }
 
+/* Palavras longas (ModuleNotFoundError, URLs, e-mails) quebram em vez
+   de estourar a largura da tela no celular. "anywhere" só quebra quando
+   a palavra não cabe, e também vale dentro de grid/flex. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+li,
+dd,
+blockquote,
+figcaption,
+td,
+th {
+  overflow-wrap: anywhere;
+}
+
 .container {
   max-width: 1360px;
   margin: 0 auto;
