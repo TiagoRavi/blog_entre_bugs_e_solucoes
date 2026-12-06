@@ -57,10 +57,18 @@ NAV
   padding: 0;
 }
 
-/* Desktop */
-@media (min-width: 1024px) {
+/* Desktop
+   O menu completo (7 itens + busca + idioma) precisa de ~1300px.
+   Abaixo de 1360px usa o hambúrguer; antes o corte era 1024px e o
+   cabeçalho quebrava/transbordava em tablets na horizontal e notebooks. */
+@media (min-width: 1360px) {
   .nav {
     display: flex;
+  }
+
+  .nav > ul a,
+  .nav .menu-button {
+    white-space: nowrap;
   }
 }
 
@@ -98,7 +106,7 @@ MENU HAMBÚRGUER
 
 /* Desktop */
 
-@media (min-width: 1024px) {
+@media (min-width: 1360px) {
   .menu-toggle {
     display: none;
   }
@@ -106,7 +114,7 @@ MENU HAMBÚRGUER
 
 /* Mobile */
 
-@media (max-width: 1023px) {
+@media (max-width: 1359px) {
   .menu-toggle {
     display: flex;
   }
@@ -218,7 +226,7 @@ BUSCA
 RESPONSIVO
 ================================================== */
 
-@media (max-width: 1023px) {
+@media (max-width: 1359px) {
 
   .nav-search,
   .search-wrapper,
@@ -330,7 +338,7 @@ SUBMENU (BASE)
 
 /* Desktop */
 
-@media (min-width: 1024px) {
+@media (min-width: 1360px) {
 
   .menu-item.is-open > .submenu {
     display: block;

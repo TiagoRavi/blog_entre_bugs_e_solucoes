@@ -6,6 +6,8 @@ from django.db import transaction
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
+from ebooks.models import Ebook, EbookCategory
+
 from .indexnow import submit_to_indexnow
 from .models import Category, Post, PostTranslation
 
@@ -30,6 +32,10 @@ def clear_public_cache() -> None:
 @receiver(post_delete, sender=PostTranslation)
 @receiver(post_save, sender=Category)
 @receiver(post_delete, sender=Category)
+@receiver(post_save, sender=Ebook)
+@receiver(post_delete, sender=Ebook)
+@receiver(post_save, sender=EbookCategory)
+@receiver(post_delete, sender=EbookCategory)
 def invalidate_cache(sender, **kwargs):
     transaction.on_commit(clear_public_cache)
 

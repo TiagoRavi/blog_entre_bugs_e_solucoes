@@ -15,6 +15,8 @@ from django.utils.translation import get_language
 from django.views.decorators.cache import cache_page
 from django.views.generic import DetailView, ListView
 
+from ebooks.selectors import get_published_ebooks
+
 from .models import Category, Post, PostTranslation
 from .selectors import (
     get_latest_published_posts,
@@ -192,6 +194,8 @@ class HomeView(ListView):
     template_name = "blog/home.html"
     context_object_name = "posts"
 
+    hero_ebooks_limit = 3
+
     def get_queryset(self):
         return get_latest_published_posts(limit=6)
 
@@ -202,6 +206,13 @@ class HomeView(ListView):
             context["posts"],
             get_language(),
         )
+
+        # Capas dos ebooks mais recentes na hero (divulgação da biblioteca).
+        ebooks = get_published_ebooks()
+        total = ebooks.count()
+
+        context["hero_ebooks"] = list(ebooks[: self.hero_ebooks_limit])
+        context["hero_ebooks_more"] = max(total - self.hero_ebooks_limit, 0)
 
         return context
 

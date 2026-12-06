@@ -1389,3 +1389,36 @@ msgstr "Contacto"
 msgid "Em caso de dúvidas, sugestões ou questões relacionadas a estes Termos de Uso, entre em contato:"
 msgstr "Si tienes dudas, sugerencias o preguntas relacionadas con estos Términos de uso, ponte en contacto con nosotros:"
 
+#: blog/templates/blog/includes/hero.html
+msgid "Biblioteca de ebooks"
+msgstr "Biblioteca de ebooks"
+
+#: blog/templates/blog/includes/hero.html
+msgid "Aprenda programação"
+msgstr "Aprende programación"
+
+#: blog/templates/blog/includes/hero.html
+msgid "ebooks práticos"
+msgstr "ebooks prácticos"
+
+#: blog/templates/blog/includes/hero.html
+msgid "Python, Django e lógica de programação em materiais diretos ao ponto, para estudar no seu ritmo."
+msgstr "Python, Django y lógica de programación en materiales directos al grano, para estudiar a tu ritmo."
+
+#: blog/templates/blog/includes/hero.html
+msgid "Ebooks em destaque"
+msgstr "Ebooks destacados"
+
+#: blog/templates/blog/includes/hero.html
+msgid "Ver biblioteca de ebooks"
+msgstr "Ver la biblioteca de ebooks"
+
+#: blog/templates/blog/includes/hero.html
+msgid "Ler o blog"
+msgstr "Leer el blog"
+
+#: blog/templates/blog/includes/hero.html
+msgid "mais %(counter)s ebook"
+msgid_plural "mais %(counter)s ebooks"
+msgstr[0] "%(counter)s ebook más"
+msgstr[1] "%(counter)s ebooks más"

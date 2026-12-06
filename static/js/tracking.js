@@ -4,6 +4,7 @@
    - affiliate_click: clique em link com rel="sponsored"
      (CTAs de afiliado, links marcados no editor, compra de ebook)
    - ebook_download: clique em "Baixar" de ebook gratuito
+   - cta_click: clique em links com data-cta (ex.: botões da hero)
 
    Os eventos respeitam o Consent Mode: sem consentimento, o GA4
    só recebe sinais anônimos (sem cookies).
@@ -38,6 +39,15 @@ document.addEventListener("click", function (event) {
       link_domain: host,
       link_text: (link.textContent || "").trim().slice(0, 100),
       link_placement: link.dataset.affiliate || "content",
+      page_path: window.location.pathname
+    });
+
+    return;
+  }
+
+  if (link.hasAttribute("data-cta")) {
+    window.gtag("event", "cta_click", {
+      cta: link.dataset.cta,
       page_path: window.location.pathname
     });
 
