@@ -1407,3 +1407,7 @@ msgstr "Entre Bugs e Soluções terms of use: rules for using the blog's content
 #: templates/pages
 msgid "Aviso legal do Entre Bugs e Soluções: limites de responsabilidade do conteúdo, anúncios e links de afiliado."
 msgstr "Entre Bugs e Soluções disclaimer: liability limits for the content, ads and affiliate links."
+
+#: ebooks/templates/ebooks/index.html
+msgid "Biblioteca de ebooks de programação e tecnologia do Entre Bugs e Soluções: guias práticos, gratuitos e pagos, para estudar no seu ritmo."
+msgstr "Entre Bugs e Soluções library of programming and technology ebooks: practical guides, free and paid, to study at your own pace."
