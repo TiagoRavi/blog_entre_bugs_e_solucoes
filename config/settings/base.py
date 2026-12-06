@@ -43,6 +43,21 @@ SITE_ID = 2
 
 SITE_URL = "https://entrebugsesolucoes.com.br"
 
+# Links no conteúdo dos posts que batem com estes padrões recebem
+# rel="sponsored nofollow" e acionam o aviso de transparência.
+# Seja conservador: aws.amazon.com, por exemplo, não é afiliado.
+AFFILIATE_LINK_PATTERNS = [
+    r"^https?://(www\.)?amzn\.(to|eu)/",
+    r"^https?://link\.amazon/",
+    r"^https?://(www\.)?amazon\.[a-z.]+/.*[?&]tag=",
+    r"^https?://(go|pay)\.hotmart\.com/",
+    r"^https?://s\.shopee\.com\.br/",
+    r"^https?://shope\.ee/",
+    r"^https?://(www\.)?mercadolivre\.com/sec/",
+    r"^https?://s\.click\.aliexpress\.com/",
+    r"^https?://(www\.)?awin1\.com/",
+]
+
 # ======================================================
 # MONETIZAÇÃO E ANALYTICS
 # ======================================================
@@ -69,6 +84,9 @@ INDEXNOW_ENABLED = getenv("INDEXNOW_ENABLED", "true").lower() == "true"
 # ======================================================
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+
+    # Redireciona www.<domínio> para o domínio canônico (301)
+    "config.middleware.CanonicalDomainMiddleware",
 
     # WhiteNoise deve vir logo após SecurityMiddleware
     "whitenoise.middleware.WhiteNoiseMiddleware",

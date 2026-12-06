@@ -16,6 +16,7 @@ from blog.sitemaps import (
     EbookCategorySitemap,
     EbookSitemap,
     StaticPagesSitemap,
+    MainPagesSitemap,
 )
 
 from config.tinymce_upload import tinymce_upload
@@ -72,6 +73,7 @@ def ads_txt(_request):
 # =========================================================
 
 sitemaps = {
+    "main": MainPagesSitemap,
     "posts": PostSitemap,
     "post_translations": PostTranslationSitemap,
     "categories": CategorySitemap,

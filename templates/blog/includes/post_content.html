@@ -1,7 +1,7 @@
-{% load static %}
+{% load content_tags %}
 
 <section class="post-content-box">
   <div class="post-content">
-    {{ post.content|safe }}
+    {{ post.content|prepare_content }}
   </div>
 </section>

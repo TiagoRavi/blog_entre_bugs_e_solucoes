@@ -206,7 +206,7 @@ class CacheablePagesTest(TestCase):
     def test_public_pages_do_not_vary_on_cookie(self):
         post = make_post()
 
-        for url in ["/", "/blog/", post.get_absolute_url()]:
+        for url in ["/", "/blog/", "/contato/", post.get_absolute_url()]:
             response = self.client.get(url)
 
             self.assertEqual(response.status_code, 200, url)
