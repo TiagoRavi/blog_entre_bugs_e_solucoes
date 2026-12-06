@@ -77,6 +77,6 @@ python manage.py compilemessages
 
 ## Deploy
 
-- VPS: `git pull && docker compose up -d --build`. O `entrypoint.sh` espera o banco, roda `collectstatic`, depois `migrate` e `create_admin`, e por fim inicia o Gunicorn. O container `web` escuta em `127.0.0.1:8000`, atrás do proxy reverso.
+- VPS: `git pull && docker compose up -d --build`. O `entrypoint.sh` espera o banco, roda `collectstatic`, depois `migrate`, `create_admin` e `clear_cache` (para o HTML antigo não ficar 15 min no cache), e por fim inicia o Gunicorn. O container `web` escuta em `127.0.0.1:8000`, atrás do proxy reverso.
 - O CI (`.github/workflows/tests.yml`) roda check, migrações e testes a cada push na `main` e em PRs.
 - Salvar um post publicado avisa o IndexNow em segundo plano, depois do commit. Isso fica desligado em dev e test (`INDEXNOW_ENABLED`).

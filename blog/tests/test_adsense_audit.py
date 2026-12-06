@@ -191,3 +191,26 @@ class MainPagesSitemapTest(TestCase):
         for path in ["/</loc>", "/blog/</loc>", "/ebooks/</loc>"]:
             self.assertIn(path, body)
         self.assertIn("<priority>1.0</priority>", body)
+
+
+class EbooksIndexDescriptionTest(TestCase):
+    def test_ebooks_index_has_own_description(self):
+        response = self.client.get("/ebooks/")
+
+        self.assertNotContains(response, MetaDescriptionTest.GENERIC)
+        self.assertContains(response, "Biblioteca de ebooks de programação")
+
+
+class ClearCacheCommandTest(SimpleTestCase):
+    def test_command_clears_cache(self):
+        from io import StringIO
+        from unittest import mock
+
+        from django.core.management import call_command
+
+        with mock.patch("django.core.cache.cache.clear") as clear:
+            out = StringIO()
+            call_command("clear_cache", stdout=out)
+
+        clear.assert_called_once()
+        self.assertIn("Cache limpo", out.getvalue())

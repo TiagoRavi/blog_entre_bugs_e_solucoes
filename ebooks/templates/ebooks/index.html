@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static i18n %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/ebooks.css' %}">
@@ -8,6 +8,10 @@
 {% block title %}
 Ebooks | Entre Bugs e Soluções
 {% endblock %}
+
+{% block meta_description %}{% translate "Biblioteca de ebooks de programação e tecnologia do Entre Bugs e Soluções: guias práticos, gratuitos e pagos, para estudar no seu ritmo." %}{% endblock %}
+{% block og_description %}{% translate "Biblioteca de ebooks de programação e tecnologia do Entre Bugs e Soluções: guias práticos, gratuitos e pagos, para estudar no seu ritmo." %}{% endblock %}
+{% block twitter_description %}{% translate "Biblioteca de ebooks de programação e tecnologia do Entre Bugs e Soluções: guias práticos, gratuitos e pagos, para estudar no seu ritmo." %}{% endblock %}
 
 {% block content %}
 <div class="ebooks-page">

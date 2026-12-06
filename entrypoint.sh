@@ -33,6 +33,10 @@ python manage.py migrate --noinput
 # Cria o superusuário só se DJANGO_SUPERUSER_* estiverem no .env
 python manage.py create_admin
 
+# Páginas em cache (Redis) ainda têm o HTML do deploy anterior.
+# Uma falha aqui não deve impedir o site de subir.
+python manage.py clear_cache || echo "Aviso: não foi possível limpar o cache."
+
 # ======================================================
 # GUNICORN
 # ======================================================
