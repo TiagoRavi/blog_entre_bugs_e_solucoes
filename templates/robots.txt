@@ -1,4 +1,9 @@
 User-agent: *
 Disallow: /admin/
+Disallow: /tinymce/
+Disallow: /i18n/
+Disallow: /newsletter/
+Disallow: /ebooks/*/download/
+Disallow: /*?q=
 
-Sitemap: https://entrebugsesolucoes.com.br/sitemap.xml
+Sitemap: {{ SITE_URL }}/sitemap.xml

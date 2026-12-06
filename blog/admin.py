@@ -66,8 +66,15 @@ class PostAdmin(admin.ModelAdmin):
     exclude = ("ctas",)
 
 
-    list_display = ("title", "status", "created_at")
-    list_filter = ("status", "category")
+    list_display = (
+        "title",
+        "status",
+        "category",
+        "published_at",
+        "has_affiliate_links",
+    )
+    list_filter = ("status", "category", "has_affiliate_links")
+    date_hierarchy = "published_at"
     search_fields = ("title", "excerpt")
     prepopulated_fields = {"slug": ("title",)}
     ordering = ("-created_at",)
@@ -110,6 +117,17 @@ class PostAdmin(admin.ModelAdmin):
             },
         ),
         (
+            "Monetização",
+            {
+                "fields": ("has_affiliate_links",),
+                "description": (
+                    "Marque se o artigo tem links de afiliado (no texto ou "
+                    "nos CTAs). Nos links do texto, use Inserir link → "
+                    'Rel → "Afiliado (sponsored nofollow)".'
+                ),
+            },
+        ),
+        (
             "Publicação",
             {
                 "fields": (
@@ -118,11 +136,14 @@ class PostAdmin(admin.ModelAdmin):
                     "author",
                     "published_at",
                 ),
+                "description": (
+                    "Deixe a data em branco para publicar agora. "
+                    "Uma data futura agenda o post: ele só aparece "
+                    "no site a partir desse momento."
+                ),
             },
         ),
     )
-
-    readonly_fields = ("published_at",)
 
 
 # ======================================================
@@ -134,11 +155,12 @@ class CTAAdmin(admin.ModelAdmin):
         "title",
         "anchor_text",
         "url",
+        "is_affiliate",
         "is_active",
         "created_at",
     )
 
-    list_filter = ("is_active",)
+    list_filter = ("is_active", "is_affiliate")
     search_fields = ("title", "anchor_text", "url")
     ordering = ("-created_at",)
 

@@ -47,6 +47,9 @@ if not ALLOWED_HOSTS:
 
 SECURE_SSL_REDIRECT = True
 
+# Healthcheck interno (docker/monitoramento) responde sem redirecionar.
+SECURE_REDIRECT_EXEMPT = [r"^health/$"]
+
 SECURE_PROXY_SSL_HEADER = (
     "HTTP_X_FORWARDED_PROTO",
     "https",
@@ -149,14 +152,6 @@ CLOUDINARY_URL = (
 STORAGES["default"] = {
     "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
 }
-
-# ======================================================
-# STATIC FILES
-# ======================================================
-
-STATICFILES_STORAGE = (
-    "whitenoise.storage.CompressedManifestStaticFilesStorage"
-)
 
 # ======================================================
 # LOGGING DJANGO

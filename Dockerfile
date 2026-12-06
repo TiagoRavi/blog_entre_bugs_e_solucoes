@@ -7,6 +7,10 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
+# Garante que migrate/collectstatic (manage.py) usem as mesmas
+# settings do Gunicorn (wsgi.py). Pode ser sobrescrito pelo .env.
+ENV DJANGO_SETTINGS_MODULE=config.settings.prod
+
 
 # ======================================================
 # SYSTEM DEPENDENCIES
@@ -34,9 +38,8 @@ ENV PYTHONPATH=/app
 
 COPY requirements.txt .
 
-RUN pip install --upgrade pip
-
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
 
 # ======================================================
 # PROJECT

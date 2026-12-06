@@ -31,12 +31,14 @@ class EbookAdmin(admin.ModelAdmin):
         "title",
         "category",
         "is_published",
+        "purchase_is_affiliate",
         "created_at",
     )
 
     list_filter = (
         "category",
         "is_published",
+        "purchase_is_affiliate",
         "created_at",
     )
 

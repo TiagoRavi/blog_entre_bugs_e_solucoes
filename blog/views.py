@@ -1,3 +1,4 @@
+import json
 from copy import copy
 
 from django.conf import settings
@@ -8,6 +9,8 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.utils.html import strip_tags
+from django.utils.safestring import mark_safe
 from django.utils.translation import get_language
 from django.views.decorators.cache import cache_page
 from django.views.generic import DetailView, ListView
@@ -88,6 +91,94 @@ def prepare_post_cards(posts, language=None):
 
 
 # ======================================================
+# DADOS ESTRUTURADOS (JSON-LD)
+# ======================================================
+
+def build_structured_data(post, canonical_url, site_url, language, faqs):
+    """
+    Monta o JSON-LD do artigo (BlogPosting) e, se houver, do FAQ.
+
+    Retorna uma string segura para ser inserida em
+    <script type="application/ld+json">.
+    """
+    author_name = "Entre Bugs e Soluções"
+
+    if post.author:
+        author_name = post.author.get_full_name() or post.author.username
+
+    article = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": post.title[:110],
+        "description": post.excerpt or "",
+        "inLanguage": language,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": canonical_url},
+        "url": canonical_url,
+        "author": {
+            "@type": "Person",
+            "name": author_name,
+            "url": f"{site_url}/about-author/",
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Entre Bugs e Soluções",
+            "url": site_url,
+            "logo": {
+                "@type": "ImageObject",
+                "url": f"{site_url}/static/img/logo.webp",
+            },
+        },
+    }
+
+    if post.published_at:
+        article["datePublished"] = post.published_at.isoformat()
+
+    if post.updated_at:
+        article["dateModified"] = post.updated_at.isoformat()
+
+    if post.category_id:
+        article["articleSection"] = post.category.name
+
+    if post.featured_image:
+        article["image"] = post.featured_image.build_url(
+            width=1200,
+            height=630,
+            crop="fill",
+            secure=True,
+        )
+
+    graph = [article]
+
+    if faqs:
+        graph.append({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": faq.question,
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": strip_tags(faq.answer),
+                    },
+                }
+                for faq in faqs
+            ],
+        })
+
+    data = json.dumps(graph, ensure_ascii=False)
+
+    # Impede que o conteúdo feche a tag <script> antes da hora.
+    data = (
+        data.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
+
+    return mark_safe(data)
+
+
+# ======================================================
 # HOME
 # ======================================================
 
@@ -132,7 +223,7 @@ class BlogListView(ListView):
     def get_queryset(self):
         queryset = get_published_posts()
 
-        q = self.request.GET.get("q")
+        q = self.request.GET.get("q", "").strip()
 
         if q:
             queryset = queryset.filter(
@@ -145,6 +236,10 @@ class BlogListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
+        # Resultados de busca não devem ser indexados (conteúdo duplicado
+        # e páginas "finas", que também prejudicam a aprovação no AdSense).
+        context["search_query"] = self.request.GET.get("q", "").strip()
 
         context["posts"] = prepare_post_cards(
             context["posts"],
@@ -243,9 +338,11 @@ class PostDetailView(DetailView):
         context["original_post"] = original_post
 
         if self.translation:
-            context["faqs"] = self.translation.faqs.all()
+            faqs = list(self.translation.faqs.all())
         else:
-            context["faqs"] = original_post.faqs.all()
+            faqs = list(original_post.faqs.all())
+
+        context["faqs"] = faqs
 
         site_url = getattr(
             settings,
@@ -275,6 +372,25 @@ class PostDetailView(DetailView):
         context["language_alternates"] = language_alternates
         context["site_url"] = site_url
 
+        if self.translation:
+            canonical_url = (
+                f"{site_url}/{self.translation.language}/posts/"
+                f"{self.translation.slug}/"
+            )
+            language_code = self.translation.language
+        else:
+            canonical_url = f"{site_url}/posts/{original_post.slug}/"
+            language_code = "pt-BR"
+
+        context["canonical_url"] = canonical_url
+        context["structured_data"] = build_structured_data(
+            post=post,
+            canonical_url=canonical_url,
+            site_url=site_url,
+            language=language_code,
+            faqs=faqs,
+        )
+
         return context
 
 
@@ -288,7 +404,7 @@ class CategoryPostListView(ListView):
     Página de listagem de posts por categoria.
     """
 
-    template_name = "blog/blog_list.html"
+    template_name = "blog/category_posts.html"
     context_object_name = "posts"
     paginate_by = 9
 
@@ -327,12 +443,15 @@ class AuthorDetailView(ListView):
     paginate_by = 9
 
     def get_author(self):
-        User = get_user_model()
+        if not hasattr(self, "_author"):
+            User = get_user_model()
 
-        return get_object_or_404(
-            User.objects.select_related("profile"),
-            username=self.kwargs["username"],
-        )
+            self._author = get_object_or_404(
+                User,
+                username=self.kwargs["username"],
+            )
+
+        return self._author
 
     def get_queryset(self):
         author = self.get_author()

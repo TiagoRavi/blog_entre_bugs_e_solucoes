@@ -7,7 +7,7 @@
 
         {% if page_obj.has_previous %}
             <li class="pagination-item">
-                <a href="?page={{ page_obj.previous_page_number }}"
+                <a href="?{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
                    class="pagination-link"
                    rel="prev">
                     &laquo; {% trans "Anterior" %}
@@ -25,7 +25,7 @@
                 </li>
             {% else %}
                 <li class="pagination-item">
-                    <a href="?page={{ num }}"
+                    <a href="?{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}page={{ num }}"
                        class="pagination-link">
                         {{ num }}
                     </a>
@@ -35,7 +35,7 @@
 
         {% if page_obj.has_next %}
             <li class="pagination-item">
-                <a href="?page={{ page_obj.next_page_number }}"
+                <a href="?{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
                    class="pagination-link"
                    rel="next">
                     {% trans "Próxima" %} &raquo;

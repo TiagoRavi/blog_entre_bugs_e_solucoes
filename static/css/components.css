@@ -373,8 +373,8 @@ POST CTA
 ========================================================== */
 
 .newsletter-brevo,
-.newsletter-brevo #sib-form-container,
-.newsletter-brevo #sib-container {
+.newsletter-brevo .sib-form-container,
+.newsletter-brevo .sib-container {
     width: 100%;
     max-width: 100%;
     margin: 0;
@@ -683,4 +683,63 @@ POST CTA
     .language-selector select {
         transition: none;
     }
+}
+
+
+/* ==========================================================
+   MONETIZAÇÃO — BLOCOS DE ANÚNCIO
+   min-height reserva espaço e evita salto de layout (CLS)
+   enquanto o anúncio carrega.
+========================================================== */
+
+.ad-slot {
+    margin: var(--space-2xl, 2.5rem) auto;
+    min-height: 280px;
+    text-align: center;
+}
+
+.ad-slot--post_sidebar {
+    min-height: 600px;
+    margin-top: var(--space-xl, 2rem);
+}
+
+.ad-slot--post_list {
+    min-height: 250px;
+}
+
+.ad-slot__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+@media (max-width: 1024px) {
+    /* A sidebar some no mobile; o bloco dela não deve reservar espaço. */
+    .ad-slot--post_sidebar {
+        display: none;
+    }
+}
+
+
+/* ==========================================================
+   AFILIADOS — AVISO DE TRANSPARÊNCIA
+========================================================== */
+
+.affiliate-disclosure {
+    margin: var(--space-lg, 1.5rem) 0;
+    padding: 0.85rem 1rem;
+    border-left: 4px solid var(--color-primary, #2563eb);
+    border-radius: 6px;
+    background: rgba(37, 99, 235, 0.06);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.post-cta-affiliate-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    opacity: 0.7;
 }

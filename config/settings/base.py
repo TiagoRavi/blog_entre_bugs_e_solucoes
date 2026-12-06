@@ -44,6 +44,27 @@ SITE_ID = 2
 SITE_URL = "https://entrebugsesolucoes.com.br"
 
 # ======================================================
+# MONETIZAÇÃO E ANALYTICS
+# ======================================================
+# Os valores padrão são os de produção. dev.py e test.py zeram estes
+# valores para que anúncios e Analytics nunca carreguem localmente
+# (impressões próprias violam as políticas do AdSense).
+ADSENSE_CLIENT_ID = getenv("ADSENSE_CLIENT_ID", "ca-pub-5960956644380983")
+GA_MEASUREMENT_ID = getenv("GA_MEASUREMENT_ID", "G-Z2V7ET28GR")
+
+# IDs dos blocos de anúncio criados no painel do AdSense
+# (Anúncios > Por bloco de anúncios). Bloco sem ID não é renderizado;
+# nesse caso só os anúncios automáticos aparecem.
+ADSENSE_SLOTS = {
+    "post_content": getenv("ADSENSE_SLOT_POST_CONTENT", ""),
+    "post_sidebar": getenv("ADSENSE_SLOT_POST_SIDEBAR", ""),
+    "post_list": getenv("ADSENSE_SLOT_POST_LIST", ""),
+}
+
+# Notifica buscadores (Bing, Yandex...) quando um post é publicado.
+INDEXNOW_ENABLED = getenv("INDEXNOW_ENABLED", "true").lower() == "true"
+
+# ======================================================
 # MIDDLEWARE
 # ======================================================
 MIDDLEWARE = [
@@ -84,6 +105,7 @@ TEMPLATES = [
 
                 "blog.context_processors.categories_menu",
                 "blog.context_processors.seo",
+                "blog.context_processors.monetization",
             ],
         },
     },
@@ -176,12 +198,24 @@ TINYMCE_DEFAULT_CONFIG = {
     ),
 
     "toolbar": (
-        "undo redo | formatselect | "
-        "bold italic underline | "
+        "undo redo | "
+        "blocks | bold italic underline | "
         "alignleft aligncenter alignright | "
         "bullist numlist outdent indent | "
         "link image | code | removeformat"
     ),
+
+    # Opções de "rel" no diálogo de link. Links de afiliado precisam
+    # de rel="sponsored" (exigência do Google para links pagos).
+    "rel_list": [
+        {"title": "Nenhum", "value": ""},
+        {"title": "Afiliado (sponsored nofollow)", "value": "sponsored nofollow noopener"},
+        {"title": "Externo sem endosso (nofollow)", "value": "nofollow noopener"},
+    ],
+    "link_target_list": [
+        {"title": "Mesma aba", "value": ""},
+        {"title": "Nova aba", "value": "_blank"},
+    ],
 
     # Endpoint padrão do django-tinymce
     "images_upload_url": "/tinymce/upload/",
@@ -248,7 +282,10 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_UPLOAD_SIZE
 # ======================================================
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-CSRF_COOKIE_HTTPONLY = True
+# O editor (TinyMCE) lê o token CSRF do cookie para enviar imagens.
+# A documentação do Django confirma que HttpOnly no cookie CSRF não
+# traz proteção prática; o que protege é o token ser validado.
+CSRF_COOKIE_HTTPONLY = False
 
 SESSION_COOKIE_HTTPONLY = True
 

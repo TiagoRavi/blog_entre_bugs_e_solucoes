@@ -1,78 +1,91 @@
-from django.db.models.signals import post_save, post_delete
-from django.dispatch import receiver
+import threading
+
+from django.conf import settings
 from django.core.cache import cache
+from django.db import transaction
+from django.db.models.signals import post_delete, post_save
+from django.dispatch import receiver
 
 from .indexnow import submit_to_indexnow
-
-from .models import Post
+from .models import Category, Post, PostTranslation
 
 
 # ======================================================
-# CACHE INVALIDATION — POSTS (SAFE)
+# CACHE
 # ======================================================
-def safe_delete_pattern(pattern: str) -> None:
+def clear_public_cache() -> None:
     """
-    Remove chaves de cache por padrão, se suportado.
+    Limpa o cache das páginas públicas.
 
-    Compatível com:
-    - django-redis (Redis)
-    - LocMemCache (fallback seguro)
+    As chaves do `cache_page` são hashes da URL, então não dá para
+    apagar por padrão (ex.: "*posts/slug*"). Como o conteúdo muda
+    poucas vezes por dia, limpar tudo é simples e correto.
     """
-    if hasattr(cache, "delete_pattern"):
-        cache.delete_pattern(pattern)
-    else:
-        # Fallback: limpa todo o cache para evitar erro 500
-        cache.clear()
+    cache.clear()
 
 
 @receiver(post_save, sender=Post)
-def invalidate_cache_on_post_save(sender, instance: Post, **kwargs):
-    """
-    Invalida caches públicos quando um post é criado ou atualizado.
-    """
-
-    # Home
-    safe_delete_pattern("*home*")
-
-    # Listagem principal
-    safe_delete_pattern("*blog*")
-
-    # Página do post
-    if instance.slug:
-        safe_delete_pattern(f"*posts/{instance.slug}*")
-
-    # Página da categoria
-    if instance.category_id:
-        safe_delete_pattern(f"*categoria/{instance.category.slug}*")
-
-
 @receiver(post_delete, sender=Post)
-def invalidate_cache_on_post_delete(sender, instance: Post, **kwargs):
+@receiver(post_save, sender=PostTranslation)
+@receiver(post_delete, sender=PostTranslation)
+@receiver(post_save, sender=Category)
+@receiver(post_delete, sender=Category)
+def invalidate_cache(sender, **kwargs):
+    transaction.on_commit(clear_public_cache)
+
+
+# ======================================================
+# INDEXNOW
+# ======================================================
+def _post_urls(post: Post) -> list[str]:
+    """URLs públicas do artigo original e de suas traduções."""
+    urls = [post.get_absolute_url()]
+
+    for translation in post.translations.all():
+        urls.append(f"/{translation.language}/posts/{translation.slug}/")
+
+    return urls
+
+
+def _submit_in_background(urls: list[str]) -> None:
     """
-    Invalida caches públicos quando um post é removido.
+    Envia ao IndexNow sem bloquear o save no admin
+    (a requisição pode levar até 10 s).
     """
+    if not settings.INDEXNOW_ENABLED or not urls:
+        return
 
-    # Home
-    safe_delete_pattern("*home*")
-
-    # Listagem principal
-    safe_delete_pattern("*blog*")
-
-    # Página do post
-    if instance.slug:
-        safe_delete_pattern(f"*posts/{instance.slug}*")
-
-    # Página da categoria
-    if instance.category_id:
-        safe_delete_pattern(f"*categoria/{instance.category.slug}*")
+    thread = threading.Thread(
+        target=submit_to_indexnow,
+        args=(urls,),
+        daemon=True,
+    )
+    thread.start()
 
 
 @receiver(post_save, sender=Post)
-def indexnow_on_save(sender, instance, **kwargs):
-    if instance.status == "published":
-        submit_to_indexnow([instance.get_absolute_url()])
+def indexnow_on_save(sender, instance: Post, **kwargs):
+    if instance.status != Post.Status.PUBLISHED:
+        return
+
+    urls = _post_urls(instance)
+    transaction.on_commit(lambda: _submit_in_background(urls))
+
+
+@receiver(post_save, sender=PostTranslation)
+def indexnow_on_translation_save(sender, instance: PostTranslation, **kwargs):
+    if instance.post.status != Post.Status.PUBLISHED:
+        return
+
+    url = f"/{instance.language}/posts/{instance.slug}/"
+    transaction.on_commit(lambda: _submit_in_background([url]))
 
 
 @receiver(post_delete, sender=Post)
-def indexnow_on_delete(sender, instance, **kwargs):
-    submit_to_indexnow([instance.get_absolute_url()])
+def indexnow_on_delete(sender, instance: Post, **kwargs):
+    # Só avisa sobre URLs que estavam públicas.
+    if instance.status != Post.Status.PUBLISHED:
+        return
+
+    urls = [instance.get_absolute_url()]
+    transaction.on_commit(lambda: _submit_in_background(urls))

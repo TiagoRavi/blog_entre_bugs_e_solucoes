@@ -1,0 +1,16 @@
+{% load i18n %}
+{% if enabled %}
+<aside class="ad-slot ad-slot--{{ slot_name }}" aria-label="{% translate 'Publicidade' %}">
+    <span class="ad-slot__label">{% translate "Publicidade" %}</span>
+    <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client="{{ client_id }}"
+        data-ad-slot="{{ slot_id }}"
+        data-ad-format="{{ ad_format }}"
+        {% if layout %}data-ad-layout="{{ layout }}"{% endif %}
+        data-full-width-responsive="true"
+    ></ins>
+    <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+</aside>
+{% endif %}

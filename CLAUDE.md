@@ -1,0 +1,80 @@
+# CLAUDE.md
+
+Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3.12, PostgreSQL, Redis, Cloudinary, WhiteNoise. O projeto é desenvolvido localmente e o deploy roda numa VPS com Docker Compose. A monetização é por Google AdSense e links de afiliado. Código, comentários, `verbose_name` e mensagens ficam em português.
+
+## Estrutura
+
+- `config/`: settings em `settings/base.py`, `dev.py`, `prod.py` e `test.py`. O `urls.py` raiz cuida de sitemap, robots, ads.txt, IndexNow, `/health/` e upload do TinyMCE.
+- `blog/`: o núcleo. Models `Post`, `Category`, `PostTranslation` (en/es), `FAQ` e `CTA`. Também tem os sitemaps do site inteiro, os context processors (`seo`, `monetization`, menu), os signals de cache e IndexNow, a tag `{% adsense_slot %}` (`templatetags/monetization.py`) e o comando `create_admin`.
+- `pages/`: páginas institucionais e legais (sem models), troca de idioma (`pages/language.py`) e handlers 404/500.
+- `ebooks/`: catálogo de ebooks gratuitos (Google Drive) e pagos (próprios ou de afiliado).
+- `newsletter/`: model `Subscriber` e um endpoint de inscrição. O formulário do site envia direto para a Brevo e não usa esse endpoint.
+- `roadmap/`: Markdown de planejamento. Não é app.
+
+## Convenções
+
+- **Acesso a dados via selectors** (`<app>/selectors.py`). As views só tratam HTTP.
+- **Post publicado** = `status="published"` e `published_at <= now`. Use `Post.objects.published()` ou os selectors. Uma data futura agenda o post.
+- `Post.save()` gera slug e resumo, sincroniza `published_at` e normaliza o ID do YouTube. Não duplique essa lógica.
+- `Post.get_absolute_url()` sempre retorna a URL em português, mesmo com outro idioma ativo. Para URLs de tradução, use `/<lang>/posts/<slug-traduzido>/`.
+- **i18n:**
+  - pt-br não tem prefixo; en/es usam `/en/` e `/es/`.
+  - `blog` usa `i18n_patterns`.
+  - `pages` tem URLs escritas à mão por idioma, que também precisam ser registradas em `PAGE_ROUTES`.
+  - Traduções de artigos ficam em `PostTranslation`; textos de interface ficam em `locale/`.
+  - Strings novas em `{% translate %}` aparecem em português nas páginas en/es até rodar `makemessages` e traduzir.
+- **Cache:** as views públicas usam `cache_page`. Os signals limpam o cache inteiro quando um Post, uma tradução ou uma categoria muda.
+- **Nunca coloque `{% csrf_token %}` em template público** (cabeçalho, sidebar, listagens, post). O token faz a resposta variar por cookie, o que anula o cache, e vaza para terceiros quando o form aponta para fora (ex.: Brevo). A troca de idioma usa GET por esse motivo. O teste `CacheablePagesTest` garante isso.
+- **Nunca leia cookies no template** (ex.: `request.COOKIES`) em página cacheada. A versão cacheada vale para todos os visitantes. O vídeo do YouTube é inserido por JavaScript (`static/js/cookies.js`).
+- **Monetização:**
+  - Os IDs de AdSense e GA vêm do settings (`ADSENSE_CLIENT_ID`, `GA_MEASUREMENT_ID`, `ADSENSE_SLOTS`). Em dev e test eles ficam vazios e nenhum script de anúncio carrega. Nunca escreva IDs direto no template.
+  - Blocos de anúncio entram com `{% load monetization %}{% adsense_slot "nome" %}`. Bloco novo precisa de uma chave nova em `ADSENSE_SLOTS` e de CSS com `min-height` (para evitar CLS).
+  - Todo link de afiliado leva `rel="sponsored nofollow"`. Os CTAs usam `CTA.link_rel`, e os ebooks usam `purchase_is_affiliate`.
+  - Posts com afiliado precisam de `has_affiliate_links=True`, que exibe o aviso de transparência.
+  - `static/js/tracking.js` envia `affiliate_click` (qualquer `a[rel~=sponsored]`) e `ebook_download` ao GA4.
+- **SEO:**
+  - Todo objeto com URL pública entra no sitemap (`blog/sitemaps.py`).
+  - O post tem JSON-LD (`BlogPosting` + `FAQPage`) gerado em `build_structured_data` (`blog/views.py`).
+  - Páginas de busca recebem `noindex` pelo bloco `meta_robots`.
+- Só existe um `<main>` por página, e ele fica no `base.html`. Templates filhos usam `<div>`/`<article>`.
+- Estilo: blocos separados por comentários `# ====...` e docstrings em português. `black`/`isort` (linha 88) estão configurados, mas boa parte do código ainda não está formatada. Formate só os arquivos que você alterar, para não gerar diffs enormes.
+- **CSS:** `static/css/style.css` só faz `@import`. A ordem é `tokens.css` → `base.css` → `layout.css` → `components.css` → domínios. Use as variáveis de `tokens.css`.
+
+## Settings e variáveis de ambiente
+
+- `manage.py` usa `config.settings.dev` por padrão. `wsgi.py` e a imagem Docker usam `config.settings.prod`.
+- `dev.py` usa PostgreSQL (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` com padrão `db`, `POSTGRES_PORT`) e não carrega o `.env`.
+- `prod.py` carrega o `.env` e exige `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` e `DATABASE_URL`. A lista completa de opcionais está no README.
+- Em produção, `staticfiles_storage.url()` exige o manifest do `collectstatic`. Nunca chame essa função na importação de um módulo (ex.: em `urls.py`).
+- Nunca leia nem copie o `.env` ou o `.env.example`.
+
+## Comandos
+
+```bash
+# Testes (SQLite em memória, sem rede)
+python manage.py test --settings=config.settings.test
+python manage.py test blog.tests.test_monetization --settings=config.settings.test
+
+# Migrações
+python manage.py makemigrations --settings=config.settings.test
+python manage.py makemigrations --check --dry-run --settings=config.settings.test
+
+# Dev local (precisa de Postgres)
+python manage.py runserver
+
+# Docker
+docker volume create entre_bugs_e_solucoes_postgres_data
+docker volume create entre_bugs_e_solucoes_static_volume
+docker compose up -d --build
+docker compose exec web python manage.py createsuperuser
+
+# Traduções de interface (precisa do gettext)
+python manage.py makemessages -l en -l es
+python manage.py compilemessages
+```
+
+## Deploy
+
+- VPS: `git pull && docker compose up -d --build`. O `entrypoint.sh` espera o banco, roda `collectstatic`, depois `migrate` e `create_admin`, e por fim inicia o Gunicorn. O container `web` escuta em `127.0.0.1:8000`, atrás do proxy reverso.
+- O CI (`.github/workflows/tests.yml`) roda check, migrações e testes a cada push na `main` e em PRs.
+- Salvar um post publicado avisa o IndexNow em segundo plano, depois do commit. Isso fica desligado em dev e test (`INDEXNOW_ENABLED`).

@@ -95,7 +95,39 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // O carregamento de vídeo não aceita cookies automaticamente.
+  // ======================================================
+  // VÍDEOS DO YOUTUBE (carregados só com consentimento)
+  // ======================================================
+  function loadVideo(placeholder) {
+    const videoId = placeholder.dataset.videoId;
+
+    if (!videoId || !/^[\w-]{6,20}$/.test(videoId)) return;
+
+    const iframe = document.createElement("iframe");
+    iframe.src = "https://www.youtube-nocookie.com/embed/" + videoId;
+    iframe.title = placeholder.dataset.videoTitle || "YouTube";
+    iframe.loading = "lazy";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allow =
+      "accelerometer; encrypted-media; gyroscope; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.setAttribute("frameborder", "0");
+
+    placeholder.replaceWith(iframe);
+  }
+
+  function loadAllVideos() {
+    document
+      .querySelectorAll(".video-placeholder[data-video-id]")
+      .forEach(loadVideo);
+  }
+
+  // Quem já aceitou cookies vê o vídeo direto.
+  if (consent === "accepted") {
+    loadAllVideos();
+  }
+
+  // O botão do vídeo registra o aceite e carrega os vídeos da página.
   document.addEventListener("click", function (event) {
     const target = event.target;
 
@@ -105,7 +137,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!button) return;
 
-    // Não altera a preferência de consentimento.
-    // O carregamento do vídeo deve ser tratado separadamente.
+    closeBanner("accepted");
+    loadAllVideos();
   });
 });

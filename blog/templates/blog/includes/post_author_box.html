@@ -7,7 +7,7 @@
 
     <a
         class="author-box__link"
-        href="{% url 'pages:about' %}"
+        href="{% url 'pages:about_author' %}"
         aria-label="{% blocktrans with author_name=post.author.get_full_name|default:post.author.username %}Conheça {{ author_name }}{% endblocktrans %}"
     >
         <div class="author-box__avatar">

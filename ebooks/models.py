@@ -101,6 +101,14 @@ class Ebook(models.Model):
         blank=True,
         verbose_name="URL de compra",
     )
+    purchase_is_affiliate = models.BooleanField(
+        default=False,
+        verbose_name="Link de compra é de afiliado",
+        help_text=(
+            "Marque se o ebook é de outro autor e o link gera comissão "
+            '(Hotmart, Amazon etc.). O link recebe rel="sponsored".'
+        ),
+    )
 
     is_published = models.BooleanField(
         default=False,
