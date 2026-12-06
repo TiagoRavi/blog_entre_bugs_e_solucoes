@@ -35,7 +35,7 @@
 
   <div class="hero-overlay"></div>
 
-  <!-- CONTEÚDO DO HERO -->
+  <!-- CONTEÚDO DO HERO: divulgação da biblioteca de ebooks -->
   <div class="hero-content">
     <div class="hero-brand">
       <span class="hero-code">&lt;/&gt;</span>
@@ -45,16 +45,50 @@
       </span>
     </div>
 
+    <span class="hero-eyebrow">{% translate "Biblioteca de ebooks" %}</span>
+
     <h1 class="hero-title">
-      {% translate "Domine programação" %}<br>
-      {% translate "com" %} <span>{% translate "aprendizado prático" %}</span>
+      {% translate "Aprenda programação" %}<br>
+      {% translate "com" %} <span>{% translate "ebooks práticos" %}</span>
     </h1>
 
     <p class="hero-subtitle">
-      {% translate "Dicas, tutoriais e soluções reais" %}<br>
-      {% translate "para desenvolvedores." %}
+      {% translate "Python, Django e lógica de programação em materiais diretos ao ponto, para estudar no seu ritmo." %}
     </p>
 
+    {% if hero_ebooks %}
+      <ul class="hero-ebooks" aria-label="{% translate 'Ebooks em destaque' %}">
+        {% for ebook in hero_ebooks %}
+          <li>
+            <a href="{{ ebook.get_absolute_url }}" class="hero-ebook" title="{{ ebook.title }}">
+              <img
+                src="{{ ebook.cover.url }}"
+                alt="{{ ebook.title }}"
+                width="64"
+                height="96"
+                decoding="async"
+              >
+            </a>
+          </li>
+        {% endfor %}
+
+        {% if hero_ebooks_more %}
+          <li class="hero-ebooks-more" aria-label="{% blocktranslate count counter=hero_ebooks_more %}mais {{ counter }} ebook{% plural %}mais {{ counter }} ebooks{% endblocktranslate %}">
+            +{{ hero_ebooks_more }}
+          </li>
+        {% endif %}
+      </ul>
+    {% endif %}
+
+    <div class="hero-actions">
+      <a href="{% url 'ebooks:index' %}" class="hero-cta" data-cta="hero_ebooks">
+        {% translate "Ver biblioteca de ebooks" %} &rarr;
+      </a>
+
+      <a href="{% url 'blog:post_list' %}" class="hero-link" data-cta="hero_blog">
+        {% translate "Ler o blog" %}
+      </a>
+    </div>
   </div>
 
 </section>

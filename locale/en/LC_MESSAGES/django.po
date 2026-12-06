@@ -1362,3 +1362,36 @@ msgstr "12. Contact"
 msgid "Em caso de dúvidas, sugestões ou questões relacionadas a estes Termos de Uso, entre em contato:"
 msgstr "If you have questions, suggestions, or concerns relating to these Terms of Use, please contact us:"
 
+#: blog/templates/blog/includes/hero.html
+msgid "Biblioteca de ebooks"
+msgstr "Ebook library"
+
+#: blog/templates/blog/includes/hero.html
+msgid "Aprenda programação"
+msgstr "Learn programming"
+
+#: blog/templates/blog/includes/hero.html
+msgid "ebooks práticos"
+msgstr "practical ebooks"
+
+#: blog/templates/blog/includes/hero.html
+msgid "Python, Django e lógica de programação em materiais diretos ao ponto, para estudar no seu ritmo."
+msgstr "Python, Django and programming logic in straight-to-the-point materials, to study at your own pace."
+
+#: blog/templates/blog/includes/hero.html
+msgid "Ebooks em destaque"
+msgstr "Featured ebooks"
+
+#: blog/templates/blog/includes/hero.html
+msgid "Ver biblioteca de ebooks"
+msgstr "Browse the ebook library"
+
+#: blog/templates/blog/includes/hero.html
+msgid "Ler o blog"
+msgstr "Read the blog"
+
+#: blog/templates/blog/includes/hero.html
+msgid "mais %(counter)s ebook"
+msgid_plural "mais %(counter)s ebooks"
+msgstr[0] "%(counter)s more ebook"
+msgstr[1] "%(counter)s more ebooks"
