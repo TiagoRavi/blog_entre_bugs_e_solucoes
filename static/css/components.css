@@ -840,6 +840,18 @@ POST CTA
     margin-top: var(--space-xl, 2rem);
 }
 
+/* Banners altos (1:2) ficam no tamanho padrão de meia página
+   (até 600px de altura) e nunca passam da área visível: em notebooks
+   ocupavam a altura inteira. width:auto anula o width do HTML para a
+   imagem encolher sem distorcer. O desconto cobre o top do sticky
+   (6rem), o rótulo e uma folga embaixo. */
+.recomendacao--sidebar img {
+    width: auto;
+    max-height: min(600px, calc(100vh - 9.5rem));
+    max-height: min(600px, calc(100dvh - 9.5rem));
+    margin-inline: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .recomendacao a {
         transition: none;
