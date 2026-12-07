@@ -1,3 +1,4 @@
+from datetime import timedelta
 from pathlib import Path
 from os import getenv
 
@@ -31,6 +32,7 @@ INSTALLED_APPS = [
 
     # Terceiros
     "tinymce",
+    "axes",  # bloqueia tentativas repetidas de login (admin)
 
     # Apps locais
     "blog.apps.BlogConfig",
@@ -86,6 +88,9 @@ INDEXNOW_ENABLED = getenv("INDEXNOW_ENABLED", "true").lower() == "true"
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
 
+    # CSP e Permissions-Policy (config/middleware.py)
+    "config.middleware.SecurityHeadersMiddleware",
+
     # Redireciona www.<domínio> para o domínio canônico (301)
     "config.middleware.CanonicalDomainMiddleware",
 
@@ -99,7 +104,29 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+
+    # django-axes: precisa ser o último
+    "axes.middleware.AxesMiddleware",
 ]
+
+# ======================================================
+# LOGIN: LIMITE DE TENTATIVAS (django-axes)
+# ======================================================
+# O backend do axes vem primeiro: ele recusa o login de quem está
+# bloqueado antes de conferir a senha.
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=30)
+# Bloqueia a combinação usuário + IP. Assim um atacante não consegue
+# trancar o dono do blog só errando a senha dele de outro lugar.
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True
+# Atrás do Nginx, o IP real vem do X-Forwarded-For (config/security.py).
+AXES_CLIENT_IP_CALLABLE = "config.security.client_ip"
 
 # ======================================================
 # URLS / WSGI

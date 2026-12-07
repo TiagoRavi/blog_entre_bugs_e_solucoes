@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n content_tags %}
 
 {% if faqs %}
 <section class="post-faq" aria-labelledby="faq-title">
@@ -11,7 +11,7 @@
             </summary>
 
             <div class="faq-answer">
-                {{ faq.answer|safe }}
+                {{ faq.answer|safe_html }}
             </div>
         </details>
     {% endfor %}

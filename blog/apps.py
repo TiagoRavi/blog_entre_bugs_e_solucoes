@@ -8,3 +8,6 @@ class BlogConfig(AppConfig):
     def ready(self):
         # O Cloudinary é configurado em config/settings/prod.py.
         import blog.signals  # noqa: F401
+
+        # Log de login (config/security.py).
+        import config.security  # noqa: F401

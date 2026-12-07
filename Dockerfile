@@ -55,4 +55,15 @@ COPY entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh
 
+# ======================================================
+# USUÁRIO SEM PRIVILÉGIOS
+# ======================================================
+# O entrypoint começa como root só para ajustar o dono do volume de
+# estáticos e depois roda o Django/Gunicorn como "app" (setpriv).
+# Se alguém explorar a aplicação, não ganha root no container.
+
+RUN useradd --create-home --uid 10001 app \
+    && mkdir -p /app/staticfiles \
+    && chown -R app:app /app
+
 ENTRYPOINT ["/entrypoint.sh"]

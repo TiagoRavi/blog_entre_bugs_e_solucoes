@@ -961,3 +961,12 @@ HERO — BIBLIOTECA DE EBOOKS
     line-height: 1.7;
   }
 }
+/* Campo armadilha do formulário de contato (anti-spam).
+   Fora da tela, mas sem display:none (alguns robôs ignoram campos ocultos). */
+.contact-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

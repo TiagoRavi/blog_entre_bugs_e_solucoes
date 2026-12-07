@@ -49,3 +49,7 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 INDEXNOW_ENABLED = False
 ADSENSE_CLIENT_ID = ""
 GA_MEASUREMENT_ID = ""
+
+# django-axes exige o request no authenticate(), e o client.login()
+# dos testes não envia. Os testes do bloqueio ligam com override_settings.
+AXES_ENABLED = False

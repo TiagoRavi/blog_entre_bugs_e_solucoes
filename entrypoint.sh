@@ -1,6 +1,16 @@
 #!/bin/sh
 
 # ======================================================
+# TROCA PARA O USUÁRIO SEM PRIVILÉGIOS
+# ======================================================
+# Como root: o volume de estáticos pode ter sido criado por root em
+# deploys antigos. Ajusta o dono e reinicia este script como "app".
+if [ "$(id -u)" = "0" ]; then
+  chown -R app:app /app/staticfiles
+  exec setpriv --reuid=app --regid=app --init-groups "$0" "$@"
+fi
+
+# ======================================================
 # AGUARDA DATABASE
 # ======================================================
 

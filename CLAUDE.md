@@ -36,6 +36,12 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
   - Banners de afiliado: classes CSS `recomendacao*` e imagens em `parceiros/`. Nunca use "ad", "banner" ou "sponsor" em classes ou caminhos de imagem, porque bloqueadores de anúncio escondem esses nomes. Banner exibido também liga o aviso de transparência.
   - `www.` redireciona com 301 para o domínio de `SITE_URL` (`config/middleware.py`).
   - `static/js/tracking.js` envia `affiliate_click` (qualquer `a[rel~=sponsored]`) e `ebook_download` ao GA4.
+- **Segurança:**
+  - O conteúdo dos posts e as respostas do FAQ passam por `sanitize_html` (`nh3`, em `blog/utils/content.py`), dentro de `prepare_content` e do filtro `safe_html`. Nunca exiba HTML do banco com `|safe` ou `mark_safe` sem passar por ele. Tag ou atributo novo do editor precisa entrar em `ALLOWED_TAGS`/`ALLOWED_ATTRIBUTES`.
+  - O login (admin) é protegido pelo `django-axes`: 5 erros por usuário + IP bloqueiam por 30 min. O IP real vem do último item do `X-Forwarded-For` (`config/security.py`). Nos testes o axes fica desligado (`AXES_ENABLED = False`); os testes de bloqueio ligam com `override_settings`.
+  - `SecurityHeadersMiddleware` (`config/middleware.py`) envia CSP e `Permissions-Policy`. A CSP não restringe scripts (AdSense/GA); formulário que envia para outro domínio precisa entrar em `form-action`.
+  - Alertas por e-mail (erro 500 e bloqueio do axes) ligam só com `EMAIL_HOST` e `DJANGO_ADMINS` no `.env` (veja o README).
+  - O container roda como o usuário `app`: o `entrypoint.sh` começa como root só para ajustar o dono de `/app/staticfiles` e troca de usuário com `setpriv`.
 - **SEO:**
   - Todo objeto com URL pública entra no sitemap (`blog/sitemaps.py`).
   - O post tem JSON-LD (`BlogPosting` + `FAQPage`) gerado em `build_structured_data` (`blog/views.py`).

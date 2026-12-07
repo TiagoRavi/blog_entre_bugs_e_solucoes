@@ -31,6 +31,12 @@
 
         <form id="contactForm" class="contact-form" method="post">
 
+            {# Armadilha para robôs: pessoas não veem este campo. #}
+            <div class="contact-hp" aria-hidden="true">
+                <label for="website">Website</label>
+                <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
             <div class="form-grid">
 
                 <div class="form-group">
