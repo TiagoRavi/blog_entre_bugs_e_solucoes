@@ -1,55 +1,69 @@
-{% load static %}
 {% load i18n %}
 {% load cloudinary_extras %}
+{% comment %}
+Card de artigo (home, blog, categorias, autor e "Continue lendo").
+
+Variáveis: post (preparado por prepare_post_cards) e, opcional,
+heading="h3" quando o card fica abaixo de outro h2 da página.
+
+A imagem usa 3:2 (formato das artes do blog) com crop "pad": a arte
+aparece inteira, sem cortar o texto dela.
+{% endcomment %}
 
 <article class="post-card">
-    <a href="{{ post.card_url }}" class="post-card-link">
+    <a href="{{ post.card_url|default:post.get_absolute_url }}" class="post-card-link">
 
         {% if post.featured_image %}
-            {% cloudinary_image post.featured_image 400 225 as image_url %}
+            {% cloudinary_image post.featured_image 480 320 "pad" as image_url %}
+            {% cloudinary_srcset post.featured_image "480,800" "1.5" "pad" as image_srcset %}
 
             <figure class="post-card-image">
                 <img
                     src="{{ image_url }}"
-                    alt="{{ post.card_title }}"
+                    srcset="{{ image_srcset }}"
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 400px"
+                    alt=""
                     loading="lazy"
-                    width="400"
-                    height="225"
+                    decoding="async"
+                    width="480"
+                    height="320"
                 >
-
-                {% if post.category %}
-                    <span class="post-card-category">
-                        {{ post.category.name }}
-                    </span>
-                {% endif %}
             </figure>
         {% else %}
-            <figure
-                class="post-card-image post-card-image--placeholder"
-                aria-hidden="true"
-            ></figure>
+            <figure class="post-card-image post-card-image--placeholder" aria-hidden="true"></figure>
         {% endif %}
 
         <div class="post-card-body">
-            <time
-                class="post-card-date"
-                datetime="{{ post.published_at|date:'Y-m-d' }}"
-            >
-                {{ post.published_at|date:"d M Y" }}
-            </time>
+            <div class="post-card-meta">
+                {% if post.category %}
+                    <span class="post-card-category">{{ post.category.name }}</span>
+                {% endif %}
 
-            <h2 class="post-card-title">
-                {{ post.card_title|truncatechars:65 }}
-            </h2>
+                {# Data e leitura quebram de linha juntas (sem "·" solto). #}
+                <span class="post-card-when">
+                    <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"d M Y" }}</time>
+                    {% if post.reading_minutes %}
+                        <span class="post-card-reading">{% blocktranslate count minutes=post.reading_minutes trimmed %}
+                            {{ minutes }} min de leitura
+                        {% plural %}
+                            {{ minutes }} min de leitura
+                        {% endblocktranslate %}</span>
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if heading == "h3" %}
+                <h3 class="post-card-title">{{ post.card_title|default:post.title }}</h3>
+            {% else %}
+                <h2 class="post-card-title">{{ post.card_title|default:post.title }}</h2>
+            {% endif %}
 
             {% if post.card_excerpt %}
-                <p class="post-excerpt">
-                    {{ post.card_excerpt|truncatechars:120 }}
-                </p>
+                <p class="post-excerpt">{{ post.card_excerpt }}</p>
             {% endif %}
 
             <span class="post-card-cta">
-                {% trans "Ler artigo" %} &rarr;
+                {% translate "Ler artigo" %} <span class="post-card-arrow" aria-hidden="true">→</span>
             </span>
         </div>
     </a>

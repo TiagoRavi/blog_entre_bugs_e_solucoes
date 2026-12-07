@@ -1,7 +1,13 @@
-{% load content_tags parceiros %}
+{% load i18n content_tags parceiros %}
 
 <section class="post-content-box">
-  <div class="post-content">
+  <div
+    class="post-content"
+    data-copy-label="{% translate 'Copiar' %}"
+    data-copied-label="{% translate 'Copiado!' %}"
+    data-copy-aria="{% translate 'Copiar código' %}"
+    data-output-label="{% translate 'Saída' %}"
+  >
     {{ post.content|prepare_content|with_partner_banner:banners }}
   </div>
 </section>

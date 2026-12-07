@@ -100,5 +100,20 @@ def demote_h1(html: str) -> str:
     return H1_CLOSE.sub("</h2>", html)
 
 
+# ======================================================
+# BLOCOS DE CÓDIGO
+# ======================================================
+TRAILING_CODE_NEWLINES = re.compile(r"\s+(</code>\s*</pre>)", re.IGNORECASE)
+
+
+def trim_code_blocks(html: str) -> str:
+    """
+    Remove a quebra de linha que o TinyMCE salva antes de </code></pre>.
+
+    Com white-space: pre, ela aparece como uma linha vazia no fim do bloco.
+    """
+    return TRAILING_CODE_NEWLINES.sub(r"\1", html or "")
+
+
 def prepare_content(html: str) -> str:
-    return mark_affiliate_links(demote_h1(html))
+    return mark_affiliate_links(trim_code_blocks(demote_h1(html)))
