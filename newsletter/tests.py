@@ -42,3 +42,15 @@ class SubscribeViewTest(TestCase):
 
     def test_get_not_allowed(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_same_message_for_new_and_existing_email(self):
+        data = {"email": "a@b.com", "consent": "on"}
+
+        first = self.client.post(self.url, data, follow=True)
+        second = self.client.post(self.url, data, follow=True)
+
+        # A página de destino não exibe as mensagens, então elas se
+        # acumulam: compara a última de cada envio.
+        last_first = [str(m) for m in first.context["messages"]][-1]
+        last_second = [str(m) for m in second.context["messages"]][-1]
+        self.assertEqual(last_first, last_second)

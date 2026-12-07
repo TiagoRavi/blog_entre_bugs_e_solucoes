@@ -154,19 +154,77 @@ STORAGES["default"] = {
 }
 
 # ======================================================
+# E-MAIL E ALERTAS (opcional)
+# ======================================================
+# Liga só se as variáveis existirem no .env. Ex. com o SMTP da Brevo:
+#   EMAIL_HOST=smtp-relay.brevo.com  EMAIL_PORT=587
+#   EMAIL_HOST_USER=...  EMAIL_HOST_PASSWORD=...
+#   DJANGO_ADMINS=voce@exemplo.com  (vários: separados por vírgula)
+#   SERVER_EMAIL=alertas@entrebugsesolucoes.com.br (remetente validado)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+
+if EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
+    EMAIL_TIMEOUT = 10
+    SERVER_EMAIL = os.environ.get("SERVER_EMAIL", EMAIL_HOST_USER)
+    DEFAULT_FROM_EMAIL = SERVER_EMAIL
+
+ADMINS = [
+    ("Admin", email.strip())
+    for email in os.environ.get("DJANGO_ADMINS", "").split(",")
+    if email.strip()
+]
+
+ALERTS_ENABLED = bool(EMAIL_HOST and ADMINS)
+
+# ======================================================
 # LOGGING DJANGO
 # ======================================================
-
+# Tudo vai para o console (docker logs). Com ALERTS_ENABLED, também
+# chega e-mail para: erros 500 e bloqueios de login do django-axes.
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {
+        "axes_lockout_only": {"()": "config.security.LockoutOnlyFilter"},
+    },
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
+        },
+        "mail_admins": {
+            "class": "django.utils.log.AdminEmailHandler",
+            "level": "ERROR",
+        },
+        "mail_lockouts": {
+            "class": "django.utils.log.AdminEmailHandler",
+            "level": "WARNING",
+            "filters": ["axes_lockout_only"],
         },
     },
     "root": {
         "handlers": ["console"],
         "level": "INFO",
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"] + (["mail_admins"] if ALERTS_ENABLED else []),
+            "level": "ERROR",
+            "propagate": False,
+        },
+        "axes": {
+            "handlers": ["console"] + (["mail_lockouts"] if ALERTS_ENABLED else []),
+            "level": "INFO",
+            "propagate": False,
+        },
+        "seguranca": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
     },
 }

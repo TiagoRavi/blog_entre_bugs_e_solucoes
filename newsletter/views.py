@@ -25,7 +25,7 @@ def subscribe(request):
 
     try:
         with transaction.atomic():
-            subscriber, created = Subscriber.objects.get_or_create(
+            subscriber, _created = Subscriber.objects.get_or_create(
                 email=email,
                 defaults={
                     "consent_at": timezone.now(),
@@ -35,22 +35,13 @@ def subscribe(request):
             )
     except IntegrityError:
         subscriber = Subscriber.objects.filter(email=email).first()
-        created = False
 
-    if created:
+    # Mesma mensagem para e-mail novo, pendente ou já inscrito: assim
+    # ninguém descobre pela resposta quais e-mails estão na lista.
+    if subscriber:
         messages.success(
             request,
-            "Cadastro recebido! A confirmação por e-mail ainda precisa ser implementada.",
-        )
-    elif subscriber and subscriber.status == Subscriber.Status.ACTIVE:
-        messages.info(
-            request,
-            "Este e-mail já está inscrito na newsletter.",
-        )
-    elif subscriber:
-        messages.info(
-            request,
-            "Este e-mail já possui um cadastro pendente de confirmação.",
+            "Recebemos seu pedido de inscrição. Obrigado!",
         )
     else:
         messages.error(

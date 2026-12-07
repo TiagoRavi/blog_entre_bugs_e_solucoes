@@ -8,6 +8,7 @@ passam a sair corrigidos sem precisar editar um por um no admin.
 import re
 from functools import lru_cache
 
+import nh3
 from django.conf import settings
 
 # ======================================================
@@ -115,5 +116,71 @@ def trim_code_blocks(html: str) -> str:
     return TRAILING_CODE_NEWLINES.sub(r"\1", html or "")
 
 
+# ======================================================
+# SANITIZAÇÃO
+# ======================================================
+# Só o staff escreve posts, mas uma conta de admin invadida poderia
+# inserir <script> que roda para todos os leitores. A lista abaixo
+# cobre o que o TinyMCE gera; o resto (script, onclick, javascript:)
+# é removido.
+ALLOWED_TAGS = {
+    "a", "abbr", "b", "blockquote", "br", "caption", "cite", "code", "col",
+    "colgroup", "dd", "del", "details", "div", "dl", "dt", "em", "figcaption",
+    "figure", "h2", "h3", "h4", "h5", "h6", "header", "hr", "i", "iframe", "img", "ins",
+    "kbd", "li", "mark", "ol", "p", "pre", "s", "section", "small", "span",
+    "strong", "sub", "summary", "sup", "table", "tbody", "td", "tfoot", "th",
+    "thead", "tr", "u", "ul",
+}
+
+ALLOWED_ATTRIBUTES = {
+    "*": {"class", "id", "style", "title", "lang", "dir", "role", "tabindex"},
+    "a": {"href", "rel", "target", "hreflang"},
+    "img": {"src", "alt", "width", "height", "loading", "decoding", "srcset", "sizes"},
+    "iframe": {"src", "width", "height", "title", "allow", "allowfullscreen", "loading"},
+    "td": {"colspan", "rowspan", "headers"},
+    "th": {"colspan", "rowspan", "headers", "scope"},
+    "col": {"span"},
+    "colgroup": {"span"},
+    "ol": {"start", "reversed", "type"},
+    "li": {"value"},
+    "blockquote": {"cite"},
+    "details": {"open"},
+}
+
+# Estilos que o TinyMCE usa (alinhamento, recuo, cor, tabelas).
+ALLOWED_STYLES = {
+    "text-align", "padding-left", "margin-left", "color", "background-color",
+    "font-weight", "font-style", "text-decoration", "list-style-type",
+    "width", "height", "vertical-align", "border-collapse",
+}
+
+# <iframe> só para vídeos do YouTube.
+IFRAME_SRC = re.compile(
+    r"^https://(www\.)?(youtube\.com|youtube-nocookie\.com)/embed/", re.IGNORECASE
+)
+
+
+def _filter_attribute(tag, attribute, value):
+    if tag == "iframe" and attribute == "src" and not IFRAME_SRC.match(value):
+        return None
+    return value
+
+
+def sanitize_html(html: str) -> str:
+    """Remove do HTML o que pode executar código (script, on*, javascript:)."""
+    return nh3.clean(
+        html or "",
+        tags=ALLOWED_TAGS,
+        attributes=ALLOWED_ATTRIBUTES,
+        attribute_filter=_filter_attribute,
+        generic_attribute_prefixes={"aria-"},
+        filter_style_properties=ALLOWED_STYLES,
+        # Mantém o rel do autor; o rel de afiliado é posto depois.
+        link_rel=None,
+        url_schemes={"http", "https", "mailto", "tel"},
+    )
+
+
 def prepare_content(html: str) -> str:
-    return mark_affiliate_links(trim_code_blocks(demote_h1(html)))
+    # demote_h1 antes: <h1> não está na lista e perderia a tag.
+    return mark_affiliate_links(trim_code_blocks(sanitize_html(demote_h1(html))))

@@ -11,6 +11,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const getField = (name) => form.elements.namedItem(name);
 
+    // Anti-spam: robôs preenchem o campo escondido "website" ou enviam
+    // em poucos segundos. Nesses casos fingimos sucesso e não enviamos.
+    const MIN_SECONDS = 3;
+    const openedAt = Date.now();
+
+    const looksLikeBot = () => {
+        const trap = getField("website");
+        const tooFast = (Date.now() - openedAt) / 1000 < MIN_SECONDS;
+        return Boolean(trap && trap.value) || tooFast;
+    };
+
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
@@ -53,6 +64,13 @@ document.addEventListener("DOMContentLoaded", () => {
             status.className = "form-status error show";
             status.innerText =
                 "Preencha todos os campos obrigatórios antes de enviar.";
+            return;
+        }
+
+        if (looksLikeBot()) {
+            status.className = "form-status success show";
+            status.innerText = "Mensagem enviada com sucesso!";
+            form.reset();
             return;
         }
 

@@ -96,6 +96,9 @@ Opcionais:
 | `INDEXNOW_ENABLED` | `false` desliga o aviso ao IndexNow |
 | `GUNICORN_WORKERS` | padrão 3 |
 | `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` | criam o admin no primeiro deploy |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | SMTP para alertas (ex.: Brevo, `smtp-relay.brevo.com`, porta 587) |
+| `SERVER_EMAIL` | remetente dos alertas (precisa estar validado no provedor) |
+| `DJANGO_ADMINS` | e-mails que recebem alertas de erro 500 e de bloqueio no login do admin, separados por vírgula. Os alertas só ligam com `EMAIL_HOST` e `DJANGO_ADMINS` juntos |
 
 ---
 
