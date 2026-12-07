@@ -111,6 +111,9 @@ class BannerAdmin(admin.ModelAdmin):
         elif obj.starts_at and obj.starts_at > now:
             reason = f"só começa em {timezone.localtime(obj.starts_at):%d/%m/%Y %H:%M}"
 
+        for warning in obj.ratio_warnings():
+            messages.warning(request, f"“{obj.name}”: {warning}")
+
         if reason:
             messages.warning(
                 request,

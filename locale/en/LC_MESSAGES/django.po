@@ -1419,3 +1419,41 @@ msgstr "Partner recommendation"
 #: parceiros/templates/parceiros/banner.html
 msgid "Publicidade · link de afiliado"
 msgstr "Advertising · affiliate link"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "carrossel"
+msgstr "carousel"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "Ofertas de parceiros"
+msgstr "Partner offers"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "Pausar ofertas"
+msgstr "Pause offers"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "Continuar ofertas"
+msgstr "Resume offers"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "oferta"
+msgstr "offer"
+
+#: parceiros/templates/parceiros/carousel.html
+#, python-format
+msgid "%(n)s de %(total)s"
+msgstr "%(n)s of %(total)s"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "Oferta anterior"
+msgstr "Previous offer"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "Próxima oferta"
+msgstr "Next offer"
+
+#: parceiros/templates/parceiros/carousel.html
+#, python-format
+msgid "Ir para a oferta %(n)s"
+msgstr "Go to offer %(n)s"

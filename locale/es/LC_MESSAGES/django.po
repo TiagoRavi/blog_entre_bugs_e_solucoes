@@ -1446,3 +1446,41 @@ msgstr "Recomendación de socio"
 #: parceiros/templates/parceiros/banner.html
 msgid "Publicidade · link de afiliado"
 msgstr "Publicidad · enlace de afiliado"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "carrossel"
+msgstr "carrusel"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "Ofertas de parceiros"
+msgstr "Ofertas de socios"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "Pausar ofertas"
+msgstr "Pausar ofertas"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "Continuar ofertas"
+msgstr "Reanudar ofertas"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "oferta"
+msgstr "oferta"
+
+#: parceiros/templates/parceiros/carousel.html
+#, python-format
+msgid "%(n)s de %(total)s"
+msgstr "%(n)s de %(total)s"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "Oferta anterior"
+msgstr "Oferta anterior"
+
+#: parceiros/templates/parceiros/carousel.html
+msgid "Próxima oferta"
+msgstr "Siguiente oferta"
+
+#: parceiros/templates/parceiros/carousel.html
+#, python-format
+msgid "Ir para a oferta %(n)s"
+msgstr "Ir a la oferta %(n)s"

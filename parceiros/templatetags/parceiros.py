@@ -17,6 +17,28 @@ def partner_banner(banners, position):
     return {"banner": (banners or {}).get(position), "position": position}
 
 
+@register.inclusion_tag("parceiros/carousel.html")
+def partner_carousel(slides, placement="banner_top", extra_class=""):
+    """
+    Carrossel de ofertas (banners "Topo / carrossel").
+
+    Com uma oferta fica parado; com várias, elas passam sozinhas.
+    `placement` identifica a página no GA4 (link_placement).
+
+    Uso: {% load parceiros %}{% partner_carousel banners.top %}
+         {% partner_carousel vitrine "vitrine_home" "container" %}
+    """
+    slides = list(slides or [])
+
+    return {
+        "slides": slides,
+        "placement": placement,
+        "extra_class": extra_class,
+        # Proporção de celular (8:5) só se todas as ofertas tiverem a imagem.
+        "all_mobile": bool(slides) and all(b.image_mobile for b in slides),
+    }
+
+
 @register.filter
 def with_partner_banner(html, banners):
     """

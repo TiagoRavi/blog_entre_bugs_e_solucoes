@@ -10,7 +10,7 @@ from PIL import Image
 
 from blog.models import Category, Post, PostTranslation
 from parceiros.models import Banner
-from parceiros.selectors import get_banners_for_post
+from parceiros.selectors import MAX_SLIDES, get_banners_for_post, get_carousel_banners
 from parceiros.utils import insert_after_paragraph
 
 CONTENT = "".join(f"<p>Parágrafo {i}</p>" for i in range(1, 6))
@@ -127,7 +127,7 @@ class BannerSelectionTest(TestCase):
         top = make_banner(position=Banner.Position.TOP)
         side = make_banner(position=Banner.Position.SIDEBAR)
 
-        self.assertEqual(self.choose(), {"top": top, "sidebar": side})
+        self.assertEqual(self.choose(), {"top": [top], "sidebar": side})
 
     def test_inactive_and_out_of_period_are_hidden(self):
         now = timezone.now()
@@ -167,7 +167,7 @@ class BannerRenderingTest(TestCase):
 
         response = self.client.get(self.post.get_absolute_url())
 
-        self.assertContains(response, "recomendacao--top")
+        self.assertContains(response, 'class="vitrine')
         self.assertContains(response, "recomendacao--sidebar")
         self.assertRegex(response.content.decode(), r'width="300"\s+height="600"')
         self.assertContains(response, 'rel="sponsored nofollow noopener"', count=3)
@@ -261,3 +261,108 @@ class BannerCacheAndAdminTest(TestCase):
 
         with self.assertRaises(ValidationError):
             banner.clean()
+
+
+# ======================================================
+# CARROSSEL (TOPO / VITRINE)
+# ======================================================
+def make_top(**kwargs):
+    kwargs.setdefault("image", png(1500, 375))
+    kwargs.setdefault("image_mobile", png(800, 500, "m.png"))
+    return make_banner(position=Banner.Position.TOP, **kwargs)
+
+
+class CarouselSelectionTest(TestCase):
+    def setUp(self):
+        self.python = Category.objects.create(name="Python")
+        self.hardware = Category.objects.create(name="Hardware")
+
+    def test_post_top_is_ordered_list_capped(self):
+        post = make_post(self.python)
+        pinned = make_top(name="Fixado", posts=[post])
+        category = make_top(name="Categoria", categories=[self.python])
+        for i in range(6):
+            make_top(name=f"Geral {i}")
+
+        top = get_banners_for_post(post, "pt-br")["top"]
+
+        self.assertEqual(len(top), MAX_SLIDES)
+        self.assertEqual(top[:2], [pinned, category])
+
+    def test_list_pages_use_only_general_banners(self):
+        general = make_top(name="Geral")
+        make_top(name="Python", categories=[self.python])
+        make_top(name="Fixado", posts=[make_post(self.python)])
+
+        self.assertEqual(get_carousel_banners("pt-br"), [general])
+
+    def test_category_page_gets_its_banners_first(self):
+        general = make_top(name="Geral", priority=9)
+        python = make_top(name="Python", categories=[self.python])
+        make_top(name="Hardware", categories=[self.hardware])
+
+        self.assertEqual(get_carousel_banners("pt-br", category=self.python), [python, general])
+
+    def test_ratio_warnings(self):
+        good = make_top()
+        self.assertEqual(good.ratio_warnings(), [])
+
+        wrong = make_top(image=png(728, 90), image_mobile=None)
+        warnings = wrong.ratio_warnings()
+        self.assertEqual(len(warnings), 2)
+        self.assertIn("728×90", warnings[0])
+
+        self.assertEqual(make_banner(image=png(728, 90)).ratio_warnings(), [])
+
+
+class CarouselRenderingTest(TestCase):
+    def setUp(self):
+        self.category = Category.objects.create(name="Python")
+        self.post = make_post(self.category)
+
+    def test_single_offer_has_no_controls(self):
+        make_top()
+
+        response = self.client.get(self.post.get_absolute_url())
+
+        self.assertContains(response, 'class="vitrine vitrine--mobile')
+        self.assertNotContains(response, "data-vitrine-dot")
+        self.assertNotContains(response, "vitrine.js")
+
+    def test_several_offers_rotate(self):
+        for i in range(3):
+            make_top(name=f"Oferta {i}")
+
+        response = self.client.get(self.post.get_absolute_url())
+
+        self.assertContains(response, "data-vitrine-dot", count=3)
+        self.assertContains(response, "vitrine.js")
+        self.assertContains(response, 'data-affiliate="banner_top"', count=3)
+        self.assertContains(response, 'loading="eager"', count=1)
+
+    def test_no_mobile_class_when_an_offer_lacks_mobile_image(self):
+        make_top(name="Com celular")
+        make_top(name="Sem celular", image_mobile=None)
+
+        response = self.client.get(self.post.get_absolute_url())
+
+        self.assertNotContains(response, "vitrine--mobile")
+
+    def test_list_pages_show_carousel(self):
+        make_top(name="Geral")
+        make_top(name="Da categoria", categories=[self.category])
+
+        home = self.client.get("/")
+        blog = self.client.get("/blog/")
+        category = self.client.get(self.category.get_absolute_url())
+
+        self.assertContains(home, 'data-affiliate="vitrine_home"', count=1)
+        self.assertContains(blog, 'data-affiliate="vitrine_blog"', count=1)
+        self.assertContains(category, 'data-affiliate="vitrine_categoria"', count=2)
+
+        html = home.content.decode()
+        self.assertLess(html.index("hero"), html.index('class="vitrine'))
+
+    def test_no_carousel_markup_without_offers(self):
+        for url in ["/", "/blog/", self.category.get_absolute_url()]:
+            self.assertNotContains(self.client.get(url), "vitrine", msg_prefix=url)

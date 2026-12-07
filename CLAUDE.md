@@ -8,7 +8,7 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
 - `blog/`: o núcleo. Models `Post`, `Category`, `PostTranslation` (en/es), `FAQ` e `CTA`. Também tem os sitemaps do site inteiro, os context processors (`seo`, `monetization`, menu), os signals de cache e IndexNow, a tag `{% adsense_slot %}` (`templatetags/monetization.py`) e o comando `create_admin`.
 - `pages/`: páginas institucionais e legais (sem models), troca de idioma (`pages/language.py`) e handlers 404/500.
 - `ebooks/`: catálogo de ebooks gratuitos (Google Drive) e pagos (próprios ou de afiliado).
-- `parceiros/`: banners de afiliado (imagem + link) nos artigos, em três posições (topo, meio do conteúdo, barra lateral). A escolha fica em `parceiros/selectors.py`: fixado no post, depois categoria, depois geral; maior prioridade vence e empates se revezam.
+- `parceiros/`: banners de afiliado (imagem + link). "Topo / carrossel" vira a vitrine (até 5 ofertas, `static/js/vitrine.js`, imagens 4:1 e 8:5 no celular) no topo dos artigos, abaixo da hero na home e no topo do blog e das categorias. "Meio do conteúdo" e "Barra lateral" mostram um banner cada, só nos artigos. A escolha fica em `parceiros/selectors.py`: fixado no post, depois categoria, depois geral; maior prioridade primeiro e empates sorteados. Home e blog usam só os gerais.
 - `newsletter/`: model `Subscriber` e um endpoint de inscrição. O formulário do site envia direto para a Brevo e não usa esse endpoint.
 - `roadmap/`: Markdown de planejamento. Não é app.
 
