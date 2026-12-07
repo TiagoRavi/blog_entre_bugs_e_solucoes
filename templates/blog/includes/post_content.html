@@ -1,7 +1,7 @@
-{% load content_tags %}
+{% load content_tags parceiros %}
 
 <section class="post-content-box">
   <div class="post-content">
-    {{ post.content|prepare_content }}
+    {{ post.content|prepare_content|with_partner_banner:banners }}
   </div>
 </section>

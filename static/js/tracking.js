@@ -2,7 +2,9 @@
    EVENTOS DE MONETIZAÇÃO (Google Analytics 4)
 
    - affiliate_click: clique em link com rel="sponsored"
-     (CTAs de afiliado, links marcados no editor, compra de ebook)
+     (CTAs de afiliado, links marcados no editor, compra de ebook,
+     banners do app parceiros: link_placement=banner_<posição>,
+     partner=<nome do banner>)
    - ebook_download: clique em "Baixar" de ebook gratuito
    - cta_click: clique em links com data-cta (ex.: botões da hero)
 
@@ -39,6 +41,7 @@ document.addEventListener("click", function (event) {
       link_domain: host,
       link_text: (link.textContent || "").trim().slice(0, 100),
       link_placement: link.dataset.affiliate || "content",
+      partner: link.dataset.partner || "",
       page_path: window.location.pathname
     });
 

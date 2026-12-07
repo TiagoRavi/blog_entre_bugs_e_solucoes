@@ -18,6 +18,8 @@ from django.views.generic import DetailView, ListView
 from ebooks.selectors import get_published_ebooks
 
 from .models import Category, Post, PostTranslation
+from parceiros.selectors import get_banners_for_post
+
 from .utils.content import contains_affiliate_links
 from .selectors import (
     get_latest_published_posts,
@@ -356,10 +358,14 @@ class PostDetailView(DetailView):
 
         context["faqs"] = faqs
 
+        # Banners de afiliado (app parceiros): um por posição.
+        context["banners"] = get_banners_for_post(original_post, language)
+
         # Aviso de transparência: marcado no admin, detectado no
-        # conteúdo (AFFILIATE_LINK_PATTERNS) ou vindo de um CTA.
+        # conteúdo (AFFILIATE_LINK_PATTERNS), vindo de um CTA ou banner.
         context["show_affiliate_disclosure"] = (
             original_post.has_affiliate_links
+            or bool(context["banners"])
             or contains_affiliate_links(post.content)
             or original_post.ctas.filter(is_active=True, is_affiliate=True).exists()
         )
