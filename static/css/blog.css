@@ -31,8 +31,40 @@ HEADER DO POST
 }
 
 .post-detail .post-meta {
-  font-size: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
   font-weight: var(--font-weight-medium);
+}
+
+.post-meta__author {
+  color: #0f172a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.post-meta__author:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Categoria como chip, igual aos cards. */
+.post-meta__category {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.post-meta__category:hover {
+  background: #dbeafe;
 }
 
 /* ==================================================
@@ -555,6 +587,14 @@ TIPOGRAFIA DO CONTEÚDO DO POST
   border-bottom: 0;
 }
 
+/* Código dentro de tabela quebra só nos espaços (não no meio da palavra). */
+.post-content td code,
+.post-content th code {
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
 
 /* ==================================================
 POST DETAIL — CONTAINER (DESKTOP)
@@ -792,10 +832,50 @@ ACESSIBILIDADE — REDUÇÃO DE MOVIMENTO
 MOBILE
 ========================================== */
 
+.share-fab {
+  bottom: var(--space-lg);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+/* share-fab.js: some ao rolar para baixo e volta ao rolar para cima,
+   para não ficar por cima do texto enquanto a pessoa lê. */
+.share-fab.is-tucked {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(100% + var(--space-lg)));
+}
+
+/* Com o menu do celular aberto, o botão sai do caminho. */
+body:has(.nav.is-open) .share-fab {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .share-fab {
-    bottom: 11rem;
-    left: 0.75rem;
+    right: 1rem;
+    bottom: 1rem;
+    left: auto;
+  }
+
+  .share-fab__toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .share-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .share-fab__item {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-fab {
+    transition: none;
   }
 }
 
@@ -942,6 +1022,14 @@ MOBILE
 .post-faq h2 {
   font-size: 1.75rem;
   margin-bottom: var(--space-lg);
+}
+
+@media (max-width: 768px) {
+  .post-faq h2,
+  .post-related-title {
+    padding-inline: var(--space-sm);
+    font-size: 1.5rem;
+  }
 }
 
 .faq-item {

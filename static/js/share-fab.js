@@ -40,6 +40,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Some ao rolar para baixo (lendo) e volta ao rolar para cima
+  // ou perto do fim da página. Aberto, nunca some.
+  let lastY = window.scrollY;
+  let ticking = false;
+
+  const updateTuck = () => {
+    const y = window.scrollY;
+    const nearEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 200;
+    const goingDown = y > lastY + 4;
+    const goingUp = y < lastY - 4;
+
+    if (fab.classList.contains("is-open") || nearEnd || y < 200 || goingUp) {
+      fab.classList.remove("is-tucked");
+    } else if (goingDown) {
+      fab.classList.add("is-tucked");
+    }
+
+    lastY = y;
+    ticking = false;
+  };
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateTuck);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+
   // Controle de navegação por teclado
   fab.addEventListener("keydown", (e) => {
     if (!fab.classList.contains("is-open")) return;

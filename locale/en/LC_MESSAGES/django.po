@@ -1480,3 +1480,11 @@ msgstr "Copy code"
 #: templates/blog/includes/post_content.html
 msgid "Saída"
 msgstr "Output"
+
+#: templates
+msgid "Por"
+msgstr "By"
+
+#: templates
+msgid "Preferências de cookies"
+msgstr "Cookie preferences"
