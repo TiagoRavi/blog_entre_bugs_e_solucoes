@@ -42,11 +42,13 @@ p,
 li,
 dd,
 blockquote,
-figcaption,
-td,
-th {
+figcaption {
   overflow-wrap: anywhere;
 }
+
+/* Células de tabela ficam de fora: "anywhere" espreme as colunas e
+   quebra as palavras letra por letra. Tabela larga rola para o lado
+   (ver .post-content table). */
 
 .container {
   max-width: 1360px;

@@ -4,6 +4,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 
 from blog.models import CTA, Category, Post, PostTranslation
 from blog.utils.content import (
+    trim_code_blocks,
     contains_affiliate_links,
     demote_h1,
     is_affiliate_url,
@@ -214,3 +215,18 @@ class ClearCacheCommandTest(SimpleTestCase):
 
         clear.assert_called_once()
         self.assertIn("Cache limpo", out.getvalue())
+
+
+class TrimCodeBlocksTest(SimpleTestCase):
+    def test_trailing_newline_removed(self):
+        html = '<pre><code class="language-python">x = 1\nprint(x)\n</code></pre>'
+
+        self.assertEqual(
+            trim_code_blocks(html),
+            '<pre><code class="language-python">x = 1\nprint(x)</code></pre>',
+        )
+
+    def test_inner_blank_lines_kept(self):
+        html = "<pre><code>a\n\nb</code></pre>"
+
+        self.assertEqual(trim_code_blocks(html), html)

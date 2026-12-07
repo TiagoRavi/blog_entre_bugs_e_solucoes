@@ -21,6 +21,7 @@ from .models import Category, Post, PostTranslation
 from parceiros.selectors import get_banners_for_post, get_carousel_banners
 
 from .utils.content import contains_affiliate_links
+from .utils.text import reading_minutes
 from .selectors import (
     get_latest_published_posts,
     get_posts_by_category,
@@ -50,6 +51,7 @@ def prepare_post_cards(posts, language=None):
     for post in posts:
         post.card_title = post.title
         post.card_excerpt = post.excerpt
+        post.reading_minutes = reading_minutes(post.content)
         post.card_url = reverse(
             "blog:post_detail",
             kwargs={"slug": post.slug},
@@ -85,6 +87,7 @@ def prepare_post_cards(posts, language=None):
         if translation:
             post.card_title = translation.title
             post.card_excerpt = translation.excerpt
+            post.reading_minutes = reading_minutes(translation.content)
             post.card_url = reverse(
                 "blog:post_detail",
                 kwargs={"slug": translation.slug},

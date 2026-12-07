@@ -1,19 +1,18 @@
 {% load cloudinary_extras %}
 
 {% if post.featured_image %}
-  {% cloudinary_image post.featured_image 768 403 as image_url %}
-  {% cloudinary_srcset post.featured_image as image_srcset %}
+  {# 3:2 com crop "pad": a arte aparece inteira, sem cortar o texto dela. #}
+  {% cloudinary_image post.featured_image 768 512 "pad" as image_url %}
+  {% cloudinary_srcset post.featured_image "480,768,1200" "1.5" "pad" as image_srcset %}
 
   <figure class="post-featured-image">
     <img
       src="{{ image_url }}"
       srcset="{{ image_srcset }}"
-      sizes="(max-width: 600px) 100vw,
-             (max-width: 900px) 90vw,
-             1200px"
+      sizes="(max-width: 1024px) 100vw, 860px"
       alt="{{ post.title }}"
       width="1200"
-      height="630"
+      height="800"
       loading="eager"
       fetchpriority="high"
       decoding="async">

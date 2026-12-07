@@ -1484,3 +1484,26 @@ msgstr "Siguiente oferta"
 #, python-format
 msgid "Ir para a oferta %(n)s"
 msgstr "Ir a la oferta %(n)s"
+
+#: blog/templates/blog/components/post_card.html
+#, python-format
+msgid "%(minutes)s min de leitura"
+msgid_plural "%(minutes)s min de leitura"
+msgstr[0] "%(minutes)s min de lectura"
+msgstr[1] "%(minutes)s min de lectura"
+
+#: templates/blog/includes/post_content.html
+msgid "Copiar"
+msgstr "Copiar"
+
+#: templates/blog/includes/post_content.html
+msgid "Copiado!"
+msgstr "¡Copiado!"
+
+#: templates/blog/includes/post_content.html
+msgid "Copiar código"
+msgstr "Copiar código"
+
+#: templates/blog/includes/post_content.html
+msgid "Saída"
+msgstr "Salida"

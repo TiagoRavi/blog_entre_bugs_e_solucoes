@@ -1,5 +1,3 @@
-{% load static %}
-{% load cloudinary_extras %}
 {% load i18n %}
 
 {% if related_posts %}
@@ -8,36 +6,7 @@
 
   <div class="post-related-grid">
     {% for related in related_posts %}
-      <article class="post-card">
-
-        {% if related.featured_image %}
-          {% cloudinary_image related.featured_image 400 225 as image_url %}
-
-          <img
-            src="{{ image_url }}"
-            alt="{{ related.card_title|default:related.title }}"
-            class="post-image"
-            loading="lazy"
-            width="400"
-            height="225"
-          >
-        {% else %}
-          <div class="post-image post-image--placeholder"></div>
-        {% endif %}
-
-        <div class="post-card-body">
-          <time datetime="{{ related.published_at|date:'Y-m-d' }}">
-            {{ related.published_at|date:"d/m/Y" }}
-          </time>
-
-          <h3 class="post-card-title">
-            <a href="{{ related.card_url|default:related.get_absolute_url }}">
-              {{ related.card_title|default:related.title }}
-            </a>
-          </h3>
-        </div>
-
-      </article>
+      {% include "blog/components/post_card.html" with post=related heading="h3" %}
     {% endfor %}
   </div>
 </section>
