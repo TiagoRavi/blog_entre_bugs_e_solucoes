@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "pages",
     "ebooks",
     "newsletter.apps.NewsletterConfig",
+    "parceiros.apps.ParceirosConfig",
 ]
 
 SITE_ID = 2

@@ -1438,3 +1438,11 @@ msgstr "Aviso legal de Entre Bugs e Soluções: límites de responsabilidad del 
 #: ebooks/templates/ebooks/index.html
 msgid "Biblioteca de ebooks de programação e tecnologia do Entre Bugs e Soluções: guias práticos, gratuitos e pagos, para estudar no seu ritmo."
 msgstr "Biblioteca de ebooks de programación y tecnología de Entre Bugs e Soluções: guías prácticas, gratuitas y de pago, para estudiar a tu ritmo."
+
+#: parceiros/templates/parceiros/banner.html
+msgid "Recomendação de parceiro"
+msgstr "Recomendación de socio"
+
+#: parceiros/templates/parceiros/banner.html
+msgid "Publicidade · link de afiliado"
+msgstr "Publicidad · enlace de afiliado"

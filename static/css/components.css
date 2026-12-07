@@ -743,3 +743,82 @@ POST CTA
     font-size: 0.75rem;
     opacity: 0.7;
 }
+
+
+/* ==========================================================
+   PARCEIROS — BANNERS DE AFILIADO (app parceiros)
+   Nomes sem "ad"/"banner"/"sponsor": bloqueadores de anúncio
+   escondem elementos com essas classes.
+========================================================== */
+
+.recomendacao {
+    margin: var(--space-xl, 2rem) auto;
+    text-align: center;
+}
+
+.recomendacao__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted, #64748b);
+}
+
+.recomendacao a {
+    display: inline-block;
+    max-width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    line-height: 0;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.recomendacao a:hover,
+.recomendacao a:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+}
+
+/* width/height no HTML reservam o espaço (sem CLS);
+   aqui a imagem só encolhe para caber na tela. */
+.recomendacao img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+/* Dentro do artigo, anula o estilo das imagens do texto
+   (margem, altura máxima e cantos de .post-content img). */
+.post-content .recomendacao img {
+    margin: 0;
+    max-height: none;
+    border-radius: 0;
+}
+
+.recomendacao--top {
+    margin-top: var(--space-lg, 1.5rem);
+}
+
+/* Barra lateral: o banner acompanha a rolagem. A coluna precisa
+   ocupar a altura do artigo para o sticky ter espaço. */
+.post-sidebar:has(.recomendacao--sidebar) {
+    align-self: stretch;
+}
+
+.recomendacao--sidebar {
+    position: sticky;
+    top: 6rem;
+    margin-top: var(--space-xl, 2rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recomendacao a {
+        transition: none;
+    }
+
+    .recomendacao a:hover,
+    .recomendacao a:focus-visible {
+        transform: none;
+    }
+}

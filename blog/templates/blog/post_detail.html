@@ -2,6 +2,7 @@
 {% load static %}
 {% load cloudinary_extras %}
 {% load monetization %}
+{% load parceiros %}
 
 {% block html_lang %}{% if translation %}{{ translation.language }}{% else %}pt-BR{% endif %}{% endblock %}
 
@@ -64,6 +65,7 @@
         <div class="post-main">
             {% include "blog/includes/post_header.html" %}
             {% include "blog/includes/affiliate_disclosure.html" %}
+            {% partner_banner banners "top" %}
             {% include "blog/includes/post_toc.html" %}
             {% include "blog/includes/post_featured_image.html" %}
             {% include "blog/includes/post_video.html" %}
@@ -81,6 +83,7 @@
         <aside class="post-sidebar sidebar-cta--desktop">
             {% include "blog/includes/post_sidebar.html" with sidebar_id="desktop" %}
             {% adsense_slot "post_sidebar" %}
+            {% partner_banner banners "sidebar" %}
         </aside>
     </div>
 </article>

@@ -1,0 +1,32 @@
+{% load i18n %}{% if banner %}
+{# Classes sem "ad"/"banner"/"sponsor": bloqueadores escondem esses nomes. #}
+<aside class="recomendacao recomendacao--{{ position }}" aria-label="{% translate 'Recomendação de parceiro' %}">
+    <span class="recomendacao__label">{% translate "Publicidade · link de afiliado" %}</span>
+    <a
+        href="{{ banner.url }}"
+        target="_blank"
+        rel="sponsored nofollow noopener"
+        data-affiliate="banner_{{ position }}"
+        data-partner="{{ banner.name|slugify }}"
+    >
+        <picture>
+            {% if banner.image_mobile %}
+            <source
+                media="(max-width: 767px)"
+                srcset="{{ banner.image_mobile.url }}"
+                width="{{ banner.image_mobile_width }}"
+                height="{{ banner.image_mobile_height }}"
+            >
+            {% endif %}
+            <img
+                src="{{ banner.image.url }}"
+                width="{{ banner.image_width }}"
+                height="{{ banner.image_height }}"
+                alt="{{ banner.alt_text }}"
+                loading="{% if position == 'top' %}eager{% else %}lazy{% endif %}"
+                decoding="async"
+            >
+        </picture>
+    </a>
+</aside>
+{% endif %}

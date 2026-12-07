@@ -8,6 +8,7 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
 - `blog/`: o núcleo. Models `Post`, `Category`, `PostTranslation` (en/es), `FAQ` e `CTA`. Também tem os sitemaps do site inteiro, os context processors (`seo`, `monetization`, menu), os signals de cache e IndexNow, a tag `{% adsense_slot %}` (`templatetags/monetization.py`) e o comando `create_admin`.
 - `pages/`: páginas institucionais e legais (sem models), troca de idioma (`pages/language.py`) e handlers 404/500.
 - `ebooks/`: catálogo de ebooks gratuitos (Google Drive) e pagos (próprios ou de afiliado).
+- `parceiros/`: banners de afiliado (imagem + link) nos artigos, em três posições (topo, meio do conteúdo, barra lateral). A escolha fica em `parceiros/selectors.py`: fixado no post, depois categoria, depois geral; maior prioridade vence e empates se revezam.
 - `newsletter/`: model `Subscriber` e um endpoint de inscrição. O formulário do site envia direto para a Brevo e não usa esse endpoint.
 - `roadmap/`: Markdown de planejamento. Não é app.
 
@@ -32,6 +33,7 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
   - Todo link de afiliado leva `rel="sponsored nofollow"`. Os CTAs usam `CTA.link_rel`, e os ebooks usam `purchase_is_affiliate`.
   - O conteúdo do post é exibido pelo filtro `prepare_content` (`blog/utils/content.py`), que troca `<h1>` por `<h2>` e põe `rel="sponsored nofollow"` nos links que batem com `AFFILIATE_LINK_PATTERNS` (settings). Rede de afiliado nova precisa de um padrão novo ali.
   - O aviso de transparência aparece se `has_affiliate_links=True`, se o conteúdo tiver link de afiliado detectado ou se houver um CTA de afiliado ativo.
+  - Banners de afiliado: classes CSS `recomendacao*` e imagens em `parceiros/`. Nunca use "ad", "banner" ou "sponsor" em classes ou caminhos de imagem, porque bloqueadores de anúncio escondem esses nomes. Banner exibido também liga o aviso de transparência.
   - `www.` redireciona com 301 para o domínio de `SITE_URL` (`config/middleware.py`).
   - `static/js/tracking.js` envia `affiliate_click` (qualquer `a[rel~=sponsored]`) e `ebook_download` ao GA4.
 - **SEO:**
