@@ -33,7 +33,7 @@ class Banner(models.Model):
     """
 
     class Position(models.TextChoices):
-        TOP = "top", "Topo do artigo"
+        TOP = "top", "Topo / carrossel"
         CONTENT = "content", "Meio do conteúdo"
         SIDEBAR = "sidebar", "Barra lateral"
 
@@ -79,8 +79,9 @@ class Banner(models.Model):
         height_field="image_height",
         verbose_name="Imagem",
         help_text=(
-            "Tamanhos sugeridos: topo 728×90 ou 970×250; meio do conteúdo "
-            "728×90 ou 336×280; barra lateral 300×250 ou 300×600."
+            "Tamanhos: topo/carrossel 1500×375 (proporção 4:1, igual para todos "
+            "os banners do carrossel); meio do conteúdo 728×90 ou 336×280; "
+            "barra lateral 300×250 ou 300×600."
         ),
     )
     image_width = models.PositiveIntegerField(null=True, editable=False)
@@ -94,8 +95,8 @@ class Banner(models.Model):
         null=True,
         verbose_name="Imagem para celular",
         help_text=(
-            "Opcional. Usada em telas de até 767px. Recomendada para banners "
-            "horizontais (728×90 fica ilegível no celular): use 320×100 ou 300×250."
+            "Opcional. Usada em telas de até 767px. Topo/carrossel: 800×500 "
+            "(proporção 8:5). Meio do conteúdo: 320×100 ou 300×250."
         ),
     )
     image_mobile_width = models.PositiveIntegerField(null=True, editable=False)
@@ -185,6 +186,42 @@ class Banner(models.Model):
 
     def __str__(self) -> str:
         return f"{self.name} ({self.get_position_display()})"
+
+    # Proporções esperadas no carrossel (largura / altura).
+    CAROUSEL_RATIO = 4.0
+    CAROUSEL_MOBILE_RATIO = 1.6
+
+    def ratio_warnings(self) -> list[str]:
+        """Avisos quando a imagem do carrossel foge da proporção."""
+        if self.position != self.Position.TOP:
+            return []
+
+        warnings = []
+        checks = [
+            ("imagem", self.image_width, self.image_height, self.CAROUSEL_RATIO, "1500×375"),
+            (
+                "imagem para celular",
+                self.image_mobile_width,
+                self.image_mobile_height,
+                self.CAROUSEL_MOBILE_RATIO,
+                "800×500",
+            ),
+        ]
+
+        for label, width, height, expected, example in checks:
+            if width and height and abs(width / height - expected) / expected > 0.1:
+                warnings.append(
+                    f"A {label} tem {width}×{height}px; no carrossel o ideal é {example}. "
+                    "Ela aparece inteira, mas com faixas nas laterais ou em cima e embaixo."
+                )
+
+        if not self.image_mobile:
+            warnings.append(
+                "Sem imagem para celular, o carrossel usa a imagem larga (4:1) também no "
+                "celular, onde o texto fica pequeno. Recomendado: 800×500."
+            )
+
+        return warnings
 
     def clean(self):
         if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:

@@ -1,0 +1,77 @@
+{% load i18n static %}{% if slides %}
+{# Classes sem "ad"/"banner"/"sponsor": bloqueadores escondem esses nomes. #}
+<section
+    class="vitrine{% if all_mobile %} vitrine--mobile{% endif %}{% if extra_class %} {{ extra_class }}{% endif %}"
+    aria-roledescription="{% translate 'carrossel' %}"
+    aria-label="{% translate 'Ofertas de parceiros' %}"
+    {% if slides|length > 1 %}data-vitrine
+    data-label-pause="{% translate 'Pausar ofertas' %}"
+    data-label-play="{% translate 'Continuar ofertas' %}"{% endif %}
+>
+    <span class="recomendacao__label">{% translate "Publicidade · link de afiliado" %}</span>
+
+    <div class="vitrine__viewport">
+        <ul class="vitrine__track" data-vitrine-track>
+            {% for banner in slides %}
+            <li
+                class="vitrine__slide"
+                aria-roledescription="{% translate 'oferta' %}"
+                aria-label="{% blocktranslate with n=forloop.counter total=slides|length %}{{ n }} de {{ total }}{% endblocktranslate %}"
+            >
+                <a
+                    href="{{ banner.url }}"
+                    target="_blank"
+                    rel="sponsored nofollow noopener"
+                    data-affiliate="{{ placement }}"
+                    data-partner="{{ banner.name|slugify }}"
+                >
+                    <picture>
+                        {% if banner.image_mobile %}
+                        <source
+                            media="(max-width: 767px)"
+                            srcset="{{ banner.image_mobile.url }}"
+                            width="{{ banner.image_mobile_width }}"
+                            height="{{ banner.image_mobile_height }}"
+                        >
+                        {% endif %}
+                        <img
+                            src="{{ banner.image.url }}"
+                            width="{{ banner.image_width }}"
+                            height="{{ banner.image_height }}"
+                            alt="{{ banner.alt_text }}"
+                            loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                            decoding="async"
+                        >
+                    </picture>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+
+        {% if slides|length > 1 %}
+        <button type="button" class="vitrine__arrow vitrine__arrow--prev" data-vitrine-prev aria-label="{% translate 'Oferta anterior' %}">‹</button>
+        <button type="button" class="vitrine__arrow vitrine__arrow--next" data-vitrine-next aria-label="{% translate 'Próxima oferta' %}">›</button>
+        {% endif %}
+    </div>
+
+    {% if slides|length > 1 %}
+    <div class="vitrine__controls">
+        <button type="button" class="vitrine__pause" data-vitrine-pause aria-pressed="false" aria-label="{% translate 'Pausar ofertas' %}">
+            <span aria-hidden="true" class="vitrine__pause-icon"></span>
+        </button>
+        <div class="vitrine__dots">
+            {% for banner in slides %}
+            <button
+                type="button"
+                class="vitrine__dot"
+                data-vitrine-dot
+                aria-label="{% blocktranslate with n=forloop.counter %}Ir para a oferta {{ n }}{% endblocktranslate %}"
+                {% if forloop.first %}aria-current="true"{% endif %}
+            ></button>
+            {% endfor %}
+        </div>
+    </div>
+    <script src="{% static 'js/vitrine.js' %}" defer></script>
+    {% endif %}
+</section>
+{% endif %}

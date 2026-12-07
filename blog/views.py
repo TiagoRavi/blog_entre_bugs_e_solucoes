@@ -18,7 +18,7 @@ from django.views.generic import DetailView, ListView
 from ebooks.selectors import get_published_ebooks
 
 from .models import Category, Post, PostTranslation
-from parceiros.selectors import get_banners_for_post
+from parceiros.selectors import get_banners_for_post, get_carousel_banners
 
 from .utils.content import contains_affiliate_links
 from .selectors import (
@@ -217,6 +217,9 @@ class HomeView(ListView):
         context["hero_ebooks"] = list(ebooks[: self.hero_ebooks_limit])
         context["hero_ebooks_more"] = max(total - self.hero_ebooks_limit, 0)
 
+        # Carrossel de ofertas de parceiros, abaixo da hero.
+        context["vitrine"] = get_carousel_banners(get_language())
+
         return context
 
 
@@ -259,6 +262,8 @@ class BlogListView(ListView):
             context["posts"],
             get_language(),
         )
+
+        context["vitrine"] = get_carousel_banners(get_language())
 
         return context
 
@@ -448,6 +453,12 @@ class CategoryPostListView(ListView):
         context["posts"] = prepare_post_cards(
             context["posts"],
             get_language(),
+        )
+
+        # Ofertas da categoria e as gerais.
+        context["vitrine"] = get_carousel_banners(
+            get_language(),
+            category=context["category"],
         )
 
         return context

@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% load monetization %}
+{% load parceiros %}
 
 {% block title %}
 {{ category.name }} | Entre Bugs e Soluções
@@ -16,6 +17,8 @@
 <section class="posts-section container">
 
     <h1 class="blog-title">{{ category.name }}</h1>
+
+    {% partner_carousel vitrine "vitrine_categoria" %}
 
     {% if posts %}
         {% include "blog/includes/post_grid.html" %}
