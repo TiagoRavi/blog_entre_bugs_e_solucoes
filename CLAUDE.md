@@ -42,7 +42,7 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
   - Páginas de busca recebem `noindex` pelo bloco `meta_robots`.
 - Só existe um `<main>` por página, e ele fica no `base.html`. Templates filhos usam `<div>`/`<article>`.
 - Estilo: blocos separados por comentários `# ====...` e docstrings em português. `black`/`isort` (linha 88) estão configurados, mas boa parte do código ainda não está formatada. Formate só os arquivos que você alterar, para não gerar diffs enormes.
-- **CSS:** `static/css/style.css` só faz `@import`. A ordem é `tokens.css` → `base.css` → `layout.css` → `components.css` → domínios. Use as variáveis de `tokens.css`.
+- **CSS:** cada arquivo entra com seu próprio `<link>` no `base.html` (sem `@import`, que atrasa a renderização). A ordem é `tokens.css` → `base.css` → `layout.css` → `components.css` → `blog.css` → `pages.css`. Arquivo novo precisa de um `<link>` ali. Use as variáveis de `tokens.css`.
 
 ## Settings e variáveis de ambiente
 

@@ -529,10 +529,10 @@ POST CTA
     min-height: 49px;
     padding: 0.85rem 1rem;
 
-    border: 1px solid #ff7e03;
+    border: 1px solid #c2410c;
     border-radius: 8px;
 
-    background: #ff7e03;
+    background: #c2410c;
     color: #fff;
 
     font-family: inherit;
@@ -551,8 +551,8 @@ POST CTA
 }
 
 .newsletter-brevo-button:hover {
-    background: #e96c00;
-    border-color: #e96c00;
+    background: #9a3412;
+    border-color: #9a3412;
     box-shadow: 0 4px 12px rgba(255, 126, 3, 0.2);
 }
 
@@ -581,7 +581,7 @@ POST CTA
 
 .newsletter-policy {
     margin: 1rem 0 0;
-    color: #778195;
+    color: #5b6475;
     font-size: 0.75rem;
     line-height: 1.65;
     overflow-wrap: anywhere;

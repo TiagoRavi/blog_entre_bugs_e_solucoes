@@ -366,3 +366,42 @@ class CarouselRenderingTest(TestCase):
     def test_no_carousel_markup_without_offers(self):
         for url in ["/", "/blog/", self.category.get_absolute_url()]:
             self.assertNotContains(self.client.get(url), "vitrine", msg_prefix=url)
+
+
+# ======================================================
+# IMAGENS RESPONSIVAS
+# ======================================================
+class ResponsiveImageTest(TestCase):
+    URL = "https://res.cloudinary.com/demo/image/upload/v1/media/parceiros/x"
+
+    def test_resize_url_adds_cloudinary_transform(self):
+        from parceiros.templatetags.parceiros import resize_url
+
+        self.assertEqual(
+            resize_url(self.URL, 800),
+            "https://res.cloudinary.com/demo/image/upload/c_limit,f_auto,q_auto,w_800/v1/media/parceiros/x",
+        )
+
+    def test_resize_url_keeps_local_media(self):
+        from parceiros.templatetags.parceiros import resize_url
+
+        self.assertEqual(resize_url("/media/parceiros/x.png", 800), "/media/parceiros/x.png")
+
+    def test_srcset_stops_at_original_width(self):
+        from types import SimpleNamespace
+
+        from parceiros.templatetags.parceiros import image_srcset
+
+        srcset = image_srcset(SimpleNamespace(url=self.URL), 1500)
+        widths = [part.split()[-1] for part in srcset.split(", ")]
+        self.assertEqual(widths, ["400w", "800w", "1200w", "1500w"])
+
+        big = image_srcset(SimpleNamespace(url=self.URL), 3000)
+        self.assertEqual(big.count("1600w"), 1)
+
+    def test_srcset_empty_outside_cloudinary(self):
+        from types import SimpleNamespace
+
+        from parceiros.templatetags.parceiros import image_srcset
+
+        self.assertEqual(image_srcset(SimpleNamespace(url="/media/x.png"), 1500), "")

@@ -125,8 +125,17 @@
     <!-- Favicon -->
     <link rel="icon" href="{% static 'favicon.ico' %}">
 
-    <!-- CSS principal -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <!-- Imagens dos posts e banners vêm do Cloudinary -->
+    <link rel="preconnect" href="https://res.cloudinary.com">
+
+    <!-- CSS: um <link> por arquivo, nesta ordem. Com @import o navegador
+         só descobre os arquivos depois de baixar o primeiro (mais lento). -->
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blog.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages.css' %}">
 
     <!-- Head extra por página -->
     {% block extra_head %}{% endblock %}
