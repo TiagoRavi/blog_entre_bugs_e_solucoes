@@ -1,4 +1,4 @@
-{% load i18n %}{% if banner %}
+{% load i18n parceiros %}{% if banner %}
 {# Classes sem "ad"/"banner"/"sponsor": bloqueadores escondem esses nomes. #}
 <aside class="recomendacao recomendacao--{{ position }}" aria-label="{% translate 'Recomendação de parceiro' %}">
     <span class="recomendacao__label">{% translate "Publicidade · link de afiliado" %}</span>
@@ -13,13 +13,18 @@
             {% if banner.image_mobile %}
             <source
                 media="(max-width: 767px)"
-                srcset="{{ banner.image_mobile.url }}"
+                {% image_srcset banner.image_mobile banner.image_mobile_width as mobile_srcset %}
+                srcset="{% if mobile_srcset %}{{ mobile_srcset }}{% else %}{{ banner.image_mobile.url }}{% endif %}"
+                sizes="100vw"
                 width="{{ banner.image_mobile_width }}"
                 height="{{ banner.image_mobile_height }}"
             >
             {% endif %}
             <img
-                src="{{ banner.image.url }}"
+                {% image_srcset banner.image banner.image_width as wide_srcset %}
+                src="{% image_url banner.image 1500 %}"
+                {% if wide_srcset %}srcset="{{ wide_srcset }}"
+                sizes="{% if position == 'sidebar' %}380px{% else %}(max-width: 900px) 100vw, 860px{% endif %}"{% endif %}
                 width="{{ banner.image_width }}"
                 height="{{ banner.image_height }}"
                 alt="{{ banner.alt_text }}"

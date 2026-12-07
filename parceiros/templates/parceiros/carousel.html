@@ -1,4 +1,4 @@
-{% load i18n static %}{% if slides %}
+{% load i18n static parceiros %}{% if slides %}
 {# Classes sem "ad"/"banner"/"sponsor": bloqueadores escondem esses nomes. #}
 <section
     class="vitrine{% if all_mobile %} vitrine--mobile{% endif %}{% if extra_class %} {{ extra_class }}{% endif %}"
@@ -29,17 +29,22 @@
                         {% if banner.image_mobile %}
                         <source
                             media="(max-width: 767px)"
-                            srcset="{{ banner.image_mobile.url }}"
+                            {% image_srcset banner.image_mobile banner.image_mobile_width as mobile_srcset %}
+                            srcset="{% if mobile_srcset %}{{ mobile_srcset }}{% else %}{{ banner.image_mobile.url }}{% endif %}"
+                            sizes="100vw"
                             width="{{ banner.image_mobile_width }}"
                             height="{{ banner.image_mobile_height }}"
                         >
                         {% endif %}
                         <img
-                            src="{{ banner.image.url }}"
+                            {% image_srcset banner.image banner.image_width as wide_srcset %}
+                            src="{% image_url banner.image 1500 %}"
+                            {% if wide_srcset %}srcset="{{ wide_srcset }}"
+                            sizes="(max-width: 1280px) 100vw, 1240px"{% endif %}
                             width="{{ banner.image_width }}"
                             height="{{ banner.image_height }}"
                             alt="{{ banner.alt_text }}"
-                            loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                            {% if forloop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
                             decoding="async"
                         >
                     </picture>

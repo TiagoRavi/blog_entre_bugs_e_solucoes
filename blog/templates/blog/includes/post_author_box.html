@@ -15,12 +15,16 @@
                 <img
                     src="{{ post.author.profile.image.url }}"
                     alt="{{ post.author.get_full_name|default:post.author.username }}"
+                    width="90"
+                    height="90"
                     loading="lazy"
                 >
             {% else %}
                 <img
                     src="{% static 'img/perfil/tiagosousa.webp' %}"
                     alt="{{ post.author.get_full_name|default:post.author.username }}"
+                    width="90"
+                    height="90"
                     loading="lazy"
                 >
             {% endif %}

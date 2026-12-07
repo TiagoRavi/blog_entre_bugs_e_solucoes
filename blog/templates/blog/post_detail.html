@@ -44,7 +44,6 @@
 
 {% block extra_head %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'css/pages.css' %}">
 
 {% for alternate in language_alternates %}
 <link rel="alternate" hreflang="{{ alternate.language }}" href="{{ alternate.url }}">
