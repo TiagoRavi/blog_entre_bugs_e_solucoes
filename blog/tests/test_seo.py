@@ -194,3 +194,73 @@ class SiteChromeTest(TestCase):
             response,
             "Sitemap: https://entrebugsesolucoes.com.br/sitemap.xml",
         )
+
+
+class MetaDescriptionTest(TestCase):
+    """Códigos HTML (&ccedil;) não podem chegar à meta description."""
+
+    def setUp(self):
+        self.category = Category.objects.create(name="Python")
+
+    def test_meta_tags_clean_even_with_dirty_excerpt(self):
+        post = make_post(self.category, title="Operadores")
+        # Simula resumo antigo salvo direto no banco, sem passar pelo save().
+        Post.objects.filter(pk=post.pk).update(
+            excerpt="Quando come&ccedil;amos a programar, decis&otilde;es"
+        )
+
+        response = self.client.get(post.get_absolute_url())
+
+        self.assertContains(
+            response,
+            'content="Quando começamos a programar, decisões"',
+            count=3,  # description, og e twitter
+        )
+
+    def test_migration_cleans_saved_excerpts(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        post = make_post(self.category)
+        Post.objects.filter(pk=post.pk).update(excerpt="<p>Decis&otilde;es</p>")
+        before = Post.objects.get(pk=post.pk).updated_at
+
+        migration = import_module("blog.migrations.0020_clean_excerpt_entities")
+        migration.clean_excerpts(apps, None)
+
+        post.refresh_from_db()
+        self.assertEqual(post.excerpt, "Decisões")
+        self.assertEqual(post.updated_at, before)
+
+    def test_save_cleans_excerpt(self):
+        post = make_post(
+            self.category, excerpt="<p>Tipos de vari&aacute;veis</p>"
+        )
+        self.assertEqual(post.excerpt, "Tipos de variáveis")
+
+    def test_translation_save_cleans_excerpt(self):
+        post = make_post(self.category)
+        translation = PostTranslation.objects.create(
+            post=post,
+            language="es",
+            title="Artículo",
+            slug="articulo",
+            excerpt="Programaci&oacute;n",
+            content="<p>Contenido</p>",
+        )
+        self.assertEqual(translation.excerpt, "Programación")
+
+    def test_filter_truncates(self):
+        from blog.templatetags.content_tags import meta_text
+
+        self.assertLessEqual(len(meta_text("<p>" + "palavra " * 60 + "</p>")), 155)
+
+
+class HomeHreflangTest(TestCase):
+    def test_home_lists_language_versions(self):
+        response = self.client.get("/")
+
+        for language in ("pt-BR", "en", "es", "x-default"):
+            self.assertContains(response, f'hreflang="{language}"')
+        self.assertContains(response, '/en/"')

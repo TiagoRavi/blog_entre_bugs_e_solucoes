@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load content_tags %}
 {% load static %}
 
 {% block extra_head %}
@@ -9,9 +10,9 @@
 {{ category.name }} | Ebooks | Entre Bugs e Soluções
 {% endblock %}
 
-{% block meta_description %}{% if category.description %}{{ category.description|striptags|truncatechars:155 }}{% else %}Ebooks de {{ category.name }} do Entre Bugs e Soluções: guias práticos para estudar no seu ritmo.{% endif %}{% endblock %}
-{% block og_description %}{% if category.description %}{{ category.description|striptags|truncatechars:155 }}{% else %}Ebooks de {{ category.name }} do Entre Bugs e Soluções: guias práticos para estudar no seu ritmo.{% endif %}{% endblock %}
-{% block twitter_description %}{% if category.description %}{{ category.description|striptags|truncatechars:155 }}{% else %}Ebooks de {{ category.name }} do Entre Bugs e Soluções: guias práticos para estudar no seu ritmo.{% endif %}{% endblock %}
+{% block meta_description %}{% if category.description %}{{ category.description|meta_text }}{% else %}Ebooks de {{ category.name }} do Entre Bugs e Soluções: guias práticos para estudar no seu ritmo.{% endif %}{% endblock %}
+{% block og_description %}{% if category.description %}{{ category.description|meta_text }}{% else %}Ebooks de {{ category.name }} do Entre Bugs e Soluções: guias práticos para estudar no seu ritmo.{% endif %}{% endblock %}
+{% block twitter_description %}{% if category.description %}{{ category.description|meta_text }}{% else %}Ebooks de {{ category.name }} do Entre Bugs e Soluções: guias práticos para estudar no seu ritmo.{% endif %}{% endblock %}
 
 {% block content %}
 <div class="ebooks-page ebooks-category-page">
