@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load content_tags %}
 {% load static %}
 
 {% block extra_head %}
@@ -9,11 +10,11 @@
 {{ ebook.title }} | Ebook | Entre Bugs e Soluções
 {% endblock %}
 
-{% block meta_description %}{{ ebook.short_description|striptags|truncatechars:155 }}{% endblock %}
+{% block meta_description %}{{ ebook.short_description|meta_text }}{% endblock %}
 {% block og_title %}{{ ebook.title }}{% endblock %}
-{% block og_description %}{{ ebook.short_description|striptags|truncatechars:155 }}{% endblock %}
+{% block og_description %}{{ ebook.short_description|meta_text }}{% endblock %}
 {% block twitter_title %}{{ ebook.title }}{% endblock %}
-{% block twitter_description %}{{ ebook.short_description|striptags|truncatechars:155 }}{% endblock %}
+{% block twitter_description %}{{ ebook.short_description|meta_text }}{% endblock %}
 
 {% block content %}
 <div class="ebooks-page ebook-detail-page">

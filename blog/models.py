@@ -7,7 +7,7 @@ from django.utils import timezone, translation
 from django.utils.text import slugify
 from tinymce.models import HTMLField
 
-from .utils.text import make_excerpt
+from .utils.text import html_to_text, make_excerpt
 from .utils.youtube import extract_youtube_id
 
 
@@ -301,10 +301,13 @@ class Post(models.Model):
         self.slug = slug
 
     def _generate_excerpt(self) -> None:
-        if self.excerpt or not self.content:
+        if self.excerpt:
+            # Resumo colado com tags ou códigos (&ccedil;) vira texto limpo.
+            self.excerpt = html_to_text(self.excerpt)
             return
-        
-        self.excerpt = make_excerpt(self.content)
+
+        if self.content:
+            self.excerpt = make_excerpt(self.content)
 
     def _sync_publication(self) -> None:
         if self.status == self.Status.PUBLISHED and not self.published_at:
@@ -474,6 +477,9 @@ class PostTranslation(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title)
+
+        if self.excerpt:
+            self.excerpt = html_to_text(self.excerpt)
 
         super().save(*args, **kwargs)
 

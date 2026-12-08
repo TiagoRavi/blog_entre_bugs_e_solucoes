@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load content_tags %}
 {% load static %}
 {% load cloudinary_extras %}
 {% load monetization %}
@@ -8,7 +9,7 @@
 
 {% block title %}{{ post.title }}{% endblock %}
 
-{% block meta_description %}{{ post.excerpt|default:post.content|striptags|truncatechars:155 }}{% endblock %}
+{% block meta_description %}{{ post.excerpt|default:post.content|meta_text }}{% endblock %}
 
 {% block canonical %}{{ site_url }}{% if translation %}/{{ translation.language }}{% endif %}/posts/{% if translation %}{{ translation.slug }}{% else %}{{ original_post.slug|default:post.slug }}{% endif %}/{% endblock %}
 
@@ -18,7 +19,7 @@
 
 {% block og_title %}{{ post.title }}{% endblock %}
 
-{% block og_description %}{{ post.excerpt|default:post.content|striptags|truncatechars:155 }}{% endblock %}
+{% block og_description %}{{ post.excerpt|default:post.content|meta_text }}{% endblock %}
 
 {% block og_image %}
 {% if post.featured_image %}
@@ -31,7 +32,7 @@
 
 {% block twitter_title %}{{ post.title }}{% endblock %}
 
-{% block twitter_description %}{{ post.excerpt|default:post.content|striptags|truncatechars:155 }}{% endblock %}
+{% block twitter_description %}{{ post.excerpt|default:post.content|meta_text }}{% endblock %}
 
 {% block twitter_image %}
 {% if post.featured_image %}
