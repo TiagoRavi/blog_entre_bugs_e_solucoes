@@ -393,7 +393,11 @@ class FAQ(models.Model):
     def clean(self):
         from django.core.exceptions import ValidationError
 
-        if bool(self.post_id) == bool(self.translation_id):
+        # Só barra os dois ao mesmo tempo. "Nenhum dos dois" não dá para
+        # checar aqui: no admin, ao criar um artigo novo, a FAQ é validada
+        # antes de o artigo ter id, e o vínculo só é preenchido ao salvar.
+        # A CheckConstraint do banco continua impedindo FAQ sem dono.
+        if self.post_id and self.translation_id:
             raise ValidationError(
                 "A FAQ deve pertencer a um artigo original "
                 "ou a uma tradução, mas não aos dois."

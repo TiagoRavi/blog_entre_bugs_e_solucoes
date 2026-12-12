@@ -133,3 +133,46 @@ class RelatedVideoPostsSelectorTest(TestCase):
         self.assertIn(self.related_post, result)
         self.assertNotIn(self.main_post, result)
         self.assertNotIn(self.draft_post, result)
+
+class FAQAdminInlineTest(TestCase):
+    """FAQ preenchida junto com um artigo novo, como no admin."""
+
+    def formset_data(self):
+        return {
+            "faqs-TOTAL_FORMS": "1",
+            "faqs-INITIAL_FORMS": "0",
+            "faqs-0-question": "Por que int('5.0') dá erro?",
+            "faqs-0-answer": "Converta antes com float().",
+            "faqs-0-order": "0",
+        }
+
+    def test_new_post_accepts_faq(self):
+        from django.forms import inlineformset_factory
+
+        from blog.models import FAQ, Category, Post
+
+        FAQFormSet = inlineformset_factory(
+            Post, FAQ, fk_name="post", fields=("question", "answer", "order")
+        )
+        post = Post(title="Novo", content="<p>x</p>", category=Category.objects.create(name="Python"))
+
+        formset = FAQFormSet(self.formset_data(), instance=post, prefix="faqs")
+        self.assertTrue(formset.is_valid(), formset.errors)
+
+        post.save()
+        formset.instance = post
+        formset.save()
+        self.assertEqual(post.faqs.count(), 1)
+
+    def test_faq_cannot_belong_to_both(self):
+        from django.core.exceptions import ValidationError
+
+        from blog.models import FAQ, Category, Post, PostTranslation
+
+        post = Post.objects.create(title="A", content="<p>x</p>", category=Category.objects.create(name="Web"))
+        translation = PostTranslation.objects.create(
+            post=post, language="en", title="A", slug="a-en", content="<p>x</p>"
+        )
+        faq = FAQ(post=post, translation=translation, question="q", answer="a")
+        with self.assertRaises(ValidationError):
+            faq.clean()
