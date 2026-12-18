@@ -1,6 +1,7 @@
 from django.contrib import admin
 from .models import (
     Post,
+    PostRedirect,
     Category,
     FAQ,
     CTA,
@@ -152,3 +153,19 @@ class CTAAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "is_affiliate")
     search_fields = ("title", "anchor_text", "url")
     ordering = ("-created_at",)
+
+
+# ======================================================
+# POST REDIRECT ADMIN
+# ======================================================
+@admin.register(PostRedirect)
+class PostRedirectAdmin(admin.ModelAdmin):
+    """
+    Junta artigos: o endereço antigo responde 301 para o artigo que fica.
+    Depois de salvar, despublique (ou apague) o artigo antigo.
+    """
+
+    list_display = ("old_slug", "post", "created_at")
+    search_fields = ("old_slug", "post__title", "post__slug")
+    autocomplete_fields = ("post",)
+    ordering = ("old_slug",)

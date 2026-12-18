@@ -1,6 +1,7 @@
 
 from cloudinary.models import CloudinaryField
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -487,3 +488,71 @@ class PostTranslation(models.Model):
 
         super().save(*args, **kwargs)
 
+
+
+# ======================================================
+# POST REDIRECT
+# ======================================================
+class PostRedirect(models.Model):
+    """
+    Redirecionamento 301 de um endereço antigo de artigo para outro.
+
+    Uso: ao juntar dois artigos sobre o mesmo assunto, cadastre o slug
+    do artigo que vai sair apontando para o que fica. O endereço antigo
+    passa a levar o leitor (e o Google) ao artigo novo, sem link
+    quebrado. Depois, despublique ou apague o artigo antigo.
+
+    O redirecionamento vale mesmo que ainda exista um artigo publicado
+    com o slug antigo: assim a troca acontece de uma vez só.
+    """
+
+    old_slug = models.SlugField(
+        max_length=220,
+        unique=True,
+        verbose_name="Endereço antigo (slug)",
+        help_text=(
+            "Só a parte do slug. Ex.: para /posts/funcoes-em-python-exemplos/ "
+            "escreva funcoes-em-python-exemplos."
+        ),
+    )
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="redirects",
+        verbose_name="Redirecionar para",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Criado em")
+
+    class Meta:
+        verbose_name = "Redirecionamento de artigo"
+        verbose_name_plural = "Redirecionamentos de artigos"
+        ordering = ["old_slug"]
+
+    def clean(self):
+        super().clean()
+
+        if not self.post_id or not self.old_slug:
+            return
+
+        if self.old_slug == self.post.slug:
+            raise ValidationError(
+                {"old_slug": "O endereço antigo é o próprio artigo de destino."}
+            )
+
+        # Evita cadeia (A → B → C) e laço (A → B → A): o destino não
+        # pode ser, ele mesmo, um endereço redirecionado.
+        if PostRedirect.objects.filter(old_slug=self.post.slug).exclude(pk=self.pk).exists():
+            raise ValidationError(
+                {"post": "Este artigo também está redirecionado. Aponte para o destino final."}
+            )
+
+        # E nada pode já apontar para o endereço que agora vai sair.
+        if PostRedirect.objects.filter(post__slug=self.old_slug).exclude(pk=self.pk).exists():
+            raise ValidationError(
+                {"old_slug": "Outros redirecionamentos apontam para este endereço. Mude-os primeiro."}
+            )
+
+    def __str__(self):
+        return f"/posts/{self.old_slug}/ → {self.post.get_absolute_url()}"
