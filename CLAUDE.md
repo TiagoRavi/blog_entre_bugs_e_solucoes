@@ -5,7 +5,7 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
 ## Estrutura
 
 - `config/`: settings em `settings/base.py`, `dev.py`, `prod.py` e `test.py`. O `urls.py` raiz cuida de sitemap, robots, ads.txt, IndexNow, `/health/` e upload do TinyMCE.
-- `blog/`: o núcleo. Models `Post`, `Category`, `FAQ` e `CTA`. `PostTranslation` é legado: as traduções foram removidas e o model só existe para redirecionar os endereços antigos. Também tem os sitemaps do site inteiro, os context processors (`seo`, `monetization`, menu), os signals de cache e IndexNow, a tag `{% adsense_slot %}` (`templatetags/monetization.py`) e o comando `create_admin`.
+- `blog/`: o núcleo. Models `Post`, `Category`, `FAQ`, `CTA` e `PostRedirect` (301 de `/posts/<slug-antigo>/` para outro artigo, usado ao juntar artigos). `PostTranslation` é legado: as traduções foram removidas e o model só existe para redirecionar os endereços antigos. Também tem os sitemaps do site inteiro, os context processors (`seo`, `monetization`, menu), os signals de cache e IndexNow, a tag `{% adsense_slot %}` (`templatetags/monetization.py`) e o comando `create_admin`.
 - `pages/`: páginas institucionais e legais (sem models), redirecionamentos 301 dos antigos `/en/` e `/es/` (`pages/legacy.py`) e handlers 404/500.
 - `ebooks/`: catálogo de ebooks gratuitos (Google Drive) e pagos (próprios ou de afiliado).
 - `parceiros/`: banners de afiliado (imagem + link). "Topo / carrossel" vira a vitrine (até 5 ofertas, `static/js/vitrine.js`, imagens 4:1 e 8:5 no celular) no topo dos artigos, abaixo da hero na home e no topo do blog e das categorias. "Meio do conteúdo" e "Barra lateral" mostram um banner cada, só nos artigos. A escolha fica em `parceiros/selectors.py`: fixado no post, depois categoria, depois geral; maior prioridade primeiro e empates sorteados. Home e blog usam só os gerais.
@@ -39,6 +39,7 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
   - O container roda como o usuário `app`: o `entrypoint.sh` começa como root só para ajustar o dono de `/app/staticfiles` e troca de usuário com `setpriv`.
 - **SEO:**
   - Todo objeto com URL pública entra no sitemap (`blog/sitemaps.py`).
+  - Para juntar dois artigos, cadastre um `PostRedirect` (admin: "Redirecionamentos de artigos") do slug que sai para o artigo que fica. Ele vale antes do artigo antigo (mesmo publicado), tira o slug antigo do sitemap, limpa o cache e avisa o IndexNow. O destino precisa estar publicado. Não troque o slug de um post publicado sem criar um `PostRedirect`.
   - O post tem JSON-LD (`BlogPosting` + `FAQPage`) gerado em `build_structured_data` (`blog/views.py`).
   - Páginas de busca recebem `noindex` pelo bloco `meta_robots`.
 - Só existe um `<main>` por página, e ele fica no `base.html`. Templates filhos usam `<div>`/`<article>`.

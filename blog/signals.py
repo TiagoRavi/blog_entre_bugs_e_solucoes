@@ -9,7 +9,7 @@ from django.dispatch import receiver
 from ebooks.models import Ebook, EbookCategory
 
 from .indexnow import submit_to_indexnow
-from .models import Category, Post
+from .models import Category, Post, PostRedirect
 
 
 # ======================================================
@@ -34,6 +34,8 @@ def clear_public_cache() -> None:
 @receiver(post_delete, sender=Ebook)
 @receiver(post_save, sender=EbookCategory)
 @receiver(post_delete, sender=EbookCategory)
+@receiver(post_save, sender=PostRedirect)
+@receiver(post_delete, sender=PostRedirect)
 def invalidate_cache(sender, **kwargs):
     transaction.on_commit(clear_public_cache)
 
@@ -73,4 +75,11 @@ def indexnow_on_delete(sender, instance: Post, **kwargs):
         return
 
     urls = [instance.get_absolute_url()]
+    transaction.on_commit(lambda: _submit_in_background(urls))
+
+
+@receiver(post_save, sender=PostRedirect)
+def indexnow_on_redirect(sender, instance: PostRedirect, **kwargs):
+    # Avisa que o endereço antigo mudou (agora é 301) e o destino.
+    urls = [f"/posts/{instance.old_slug}/", instance.post.get_absolute_url()]
     transaction.on_commit(lambda: _submit_in_background(urls))

@@ -13,6 +13,7 @@ from django.http import Http404, HttpResponsePermanentRedirect
 from django.utils import timezone
 
 from blog.models import Post, PostTranslation
+from blog.selectors import get_post_redirect_url
 
 # Páginas institucionais tinham caminhos próprios em cada idioma.
 PAGES = {
@@ -53,6 +54,11 @@ def _translated_post_url(language, slug):
         return translation.post.get_absolute_url()
 
     # Artigo que nunca foi traduzido, acessado com o prefixo do idioma.
+    # Se ele foi juntado a outro, vai direto ao destino (um salto só).
+    redirect_url = get_post_redirect_url(slug)
+    if redirect_url:
+        return redirect_url
+
     post = Post.objects.published().filter(slug=slug).first()
     return post.get_absolute_url() if post else None
 

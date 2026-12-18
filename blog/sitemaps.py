@@ -1,7 +1,7 @@
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
-from .models import Post, Category
+from .models import Category, Post, PostRedirect
 from ebooks.models import Ebook, EbookCategory
 
 
@@ -11,7 +11,10 @@ class PostSitemap(Sitemap):
     priority = 0.8
 
     def items(self):
-        return Post.objects.published()
+        # Endereços redirecionados não entram: o Google veria um 301.
+        return Post.objects.published().exclude(
+            slug__in=PostRedirect.objects.values("old_slug"),
+        )
 
     def lastmod(self, obj):
         return obj.updated_at

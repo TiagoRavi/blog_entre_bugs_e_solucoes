@@ -2,6 +2,7 @@ import json
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db.models import Q
+from django.http import HttpResponsePermanentRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -21,6 +22,7 @@ from .utils.text import reading_minutes
 from .selectors import (
     get_latest_published_posts,
     get_posts_by_category,
+    get_post_redirect_url,
     get_published_posts,
     get_related_posts,
     get_related_video_posts,
@@ -232,6 +234,13 @@ class PostDetailView(DetailView):
     model = Post
     template_name = "blog/post_detail.html"
     context_object_name = "post"
+
+    def get(self, request, *args, **kwargs):
+        # Artigo juntado a outro: o endereço antigo leva ao novo (301).
+        target = get_post_redirect_url(kwargs["slug"])
+        if target:
+            return HttpResponsePermanentRedirect(target)
+        return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
         return (

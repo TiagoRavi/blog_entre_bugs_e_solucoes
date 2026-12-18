@@ -4,7 +4,7 @@ from typing import Optional
 
 from django.db.models import QuerySet
 
-from .models import Category, Post
+from .models import Category, Post, PostRedirect
 
 
 # ======================================================
@@ -75,6 +75,25 @@ def get_post_by_slug(slug: str) -> Optional[Post]:
         .filter(slug=slug)
         .first()
     )
+
+
+def get_post_redirect_url(slug: str) -> Optional[str]:
+    """
+    URL de destino de um endereço antigo de artigo (PostRedirect).
+
+    Só redireciona para artigo publicado: com o destino em rascunho,
+    retorna None e o endereço antigo segue o caminho normal.
+    """
+    redirect = (
+        PostRedirect.objects.filter(
+            old_slug=slug,
+            post__status=Post.Status.PUBLISHED,
+            post__published_at__lte=timezone.now(),
+        )
+        .select_related("post")
+        .first()
+    )
+    return redirect.post.get_absolute_url() if redirect else None
 
 
 def get_posts_by_category(slug: str) -> QuerySet[Post]:
