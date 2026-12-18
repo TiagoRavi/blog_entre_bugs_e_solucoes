@@ -1,23 +1,19 @@
 import json
-from copy import copy
-
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db.models import Q
-from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
-from django.utils.translation import get_language
 from django.views.decorators.cache import cache_page
 from django.views.generic import DetailView, ListView
 
 from ebooks.selectors import get_published_ebooks
 
-from .models import Category, Post, PostTranslation
+from .models import Category, Post
 from parceiros.selectors import get_banners_for_post, get_carousel_banners
 
 from .utils.content import contains_affiliate_links
@@ -28,26 +24,22 @@ from .selectors import (
     get_published_posts,
     get_related_posts,
     get_related_video_posts,
-    get_post_translation_by_slug,
 )
 
 
+# O blog é só em português (as traduções foram removidas em 12/2026;
+# os endereços antigos /en/ e /es/ redirecionam em pages.legacy).
+LANGUAGE = "pt-br"
+
+
 # ======================================================
-# PREPARAÇÃO DOS CARDS POR IDIOMA
+# PREPARAÇÃO DOS CARDS
 # ======================================================
 
-def prepare_post_cards(posts, language=None):
-    """
-    Prepara títulos, resumos e URLs dos cards conforme o idioma.
-
-    Se houver tradução, utiliza os dados traduzidos.
-    Se não houver tradução, direciona para a listagem
-    de artigos do idioma selecionado.
-    """
+def prepare_post_cards(posts):
+    """Título, resumo, tempo de leitura e URL de cada card."""
     posts = list(posts)
-    language = (language or get_language() or "pt-br").lower()
 
-    # Valores padrão: dados do artigo original.
     for post in posts:
         post.card_title = post.title
         post.card_excerpt = post.excerpt
@@ -56,44 +48,6 @@ def prepare_post_cards(posts, language=None):
             "blog:post_detail",
             kwargs={"slug": post.slug},
         )
-
-    # Em português, utiliza os artigos originais.
-    if language == "pt-br" or language not in {"en", "es"}:
-        return posts
-
-    post_ids = [post.pk for post in posts]
-
-    if not post_ids:
-        return posts
-
-    translations = PostTranslation.objects.filter(
-        post_id__in=post_ids,
-        language=language,
-        post__status=Post.Status.PUBLISHED,
-        post__published_at__lte=timezone.now(),
-    )
-
-    translations_by_post_id = {
-        translation.post_id: translation
-        for translation in translations
-    }
-
-    # Destino alternativo para artigos ainda não traduzidos.
-    fallback_url = reverse("blog:post_list")
-
-    for post in posts:
-        translation = translations_by_post_id.get(post.pk)
-
-        if translation:
-            post.card_title = translation.title
-            post.card_excerpt = translation.excerpt
-            post.reading_minutes = reading_minutes(translation.content)
-            post.card_url = reverse(
-                "blog:post_detail",
-                kwargs={"slug": translation.slug},
-            )
-        else:
-            post.card_url = fallback_url
 
     return posts
 
@@ -210,7 +164,6 @@ class HomeView(ListView):
 
         context["posts"] = prepare_post_cards(
             context["posts"],
-            get_language(),
         )
 
         # Capas dos ebooks mais recentes na hero (divulgação da biblioteca).
@@ -221,7 +174,7 @@ class HomeView(ListView):
         context["hero_ebooks_more"] = max(total - self.hero_ebooks_limit, 0)
 
         # Carrossel de ofertas de parceiros, abaixo da hero.
-        context["vitrine"] = get_carousel_banners(get_language())
+        context["vitrine"] = get_carousel_banners(LANGUAGE)
 
         return context
 
@@ -263,10 +216,9 @@ class BlogListView(ListView):
 
         context["posts"] = prepare_post_cards(
             context["posts"],
-            get_language(),
         )
 
-        context["vitrine"] = get_carousel_banners(get_language())
+        context["vitrine"] = get_carousel_banners(LANGUAGE)
 
         return context
 
@@ -287,95 +239,44 @@ class PostDetailView(DetailView):
             .select_related("category", "author")
         )
 
-    def get_object(self, queryset=None):
-        language = (get_language() or "pt-br").lower()
-        slug = self.kwargs["slug"]
-
-        self.translation = None
-        self.original_post = None
-
-        if language == "pt-br":
-            post = get_object_or_404(
-                self.get_queryset(),
-                slug=slug,
-            )
-
-            self.original_post = post
-            return post
-
-        if language not in {"en", "es"}:
-            raise Http404("Idioma não suportado.")
-
-        translation = get_post_translation_by_slug(
-            slug=slug,
-            language=language,
-        )
-
-        if translation is None:
-            raise Http404("Artigo traduzido não encontrado.")
-
-        original_post = translation.post
-        self.original_post = original_post
-
-        # Copia o objeto para não sobrescrever os campos originais.
-        post = copy(original_post)
-        post.title = translation.title
-        post.slug = translation.slug
-        post.excerpt = translation.excerpt
-        post.content = translation.content
-
-        self.translation = translation
-
-        return post
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         post = self.object
-        original_post = self.original_post or post
-        language = get_language()
 
-        # Conteúdo relacionado baseado no artigo original.
+        # Posts e vídeos relacionados.
         context["related_posts"] = prepare_post_cards(
             get_related_posts(
-                post=original_post,
+                post=post,
                 limit=3,
             ),
-            language,
         )
 
         context["related_videos"] = []
 
-        if original_post.youtube_video_id:
+        if post.youtube_video_id:
             context["related_videos"] = prepare_post_cards(
                 get_related_video_posts(
-                    post=original_post,
+                    post=post,
                     limit=3,
                 ),
-                language,
             )
 
         context["is_post_detail"] = True
-        context["translation"] = self.translation
-        context["original_post"] = original_post
 
-        if self.translation:
-            faqs = list(self.translation.faqs.all())
-        else:
-            faqs = list(original_post.faqs.all())
-
+        faqs = list(post.faqs.all())
         context["faqs"] = faqs
 
         # Banners de afiliado (app parceiros): um por posição.
-        context["banners"] = get_banners_for_post(original_post, language)
+        context["banners"] = get_banners_for_post(post, LANGUAGE)
 
         # Aviso de transparência: marcado no admin, detectado no
         # conteúdo (AFFILIATE_LINK_PATTERNS), vindo de um CTA ou banner.
         context["show_affiliate_disclosure"] = (
-            original_post.has_affiliate_links
+            post.has_affiliate_links
             or bool(context["banners"])
             or contains_affiliate_links(post.content)
-            or original_post.ctas.filter(is_active=True, is_affiliate=True).exists()
+            or post.ctas.filter(is_active=True, is_affiliate=True).exists()
         )
 
         site_url = getattr(
@@ -384,37 +285,10 @@ class PostDetailView(DetailView):
             "https://entrebugsesolucoes.com.br",
         ).rstrip("/")
 
-        language_alternates = [
-            {
-                "language": "pt-BR",
-                "url": f"{site_url}/posts/{original_post.slug}/",
-            }
-        ]
-
-        for item in original_post.translations.all():
-            if item.language not in {"en", "es"}:
-                continue
-
-            language_alternates.append({
-                "language": item.language,
-                "url": (
-                    f"{site_url}/{item.language}/posts/"
-                    f"{item.slug}/"
-                ),
-            })
-
-        context["language_alternates"] = language_alternates
         context["site_url"] = site_url
 
-        if self.translation:
-            canonical_url = (
-                f"{site_url}/{self.translation.language}/posts/"
-                f"{self.translation.slug}/"
-            )
-            language_code = self.translation.language
-        else:
-            canonical_url = f"{site_url}/posts/{original_post.slug}/"
-            language_code = "pt-BR"
+        canonical_url = f"{site_url}/posts/{post.slug}/"
+        language_code = "pt-BR"
 
         context["canonical_url"] = canonical_url
         context["structured_data"] = build_structured_data(
@@ -455,12 +329,11 @@ class CategoryPostListView(ListView):
 
         context["posts"] = prepare_post_cards(
             context["posts"],
-            get_language(),
         )
 
         # Ofertas da categoria e as gerais.
         context["vitrine"] = get_carousel_banners(
-            get_language(),
+            LANGUAGE,
             category=context["category"],
         )
 
@@ -510,7 +383,6 @@ class AuthorDetailView(ListView):
 
         context["posts"] = prepare_post_cards(
             context["posts"],
-            get_language(),
         )
 
         return context

@@ -48,12 +48,6 @@ class HomeHeroTest(TestCase):
         self.assertNotContains(response, 'class="hero-ebooks"')
         self.assertContains(response, "Ver biblioteca de ebooks")
 
-    def test_hero_translated_in_english(self):
-        response = self.client.get("/en/")
-
-        self.assertContains(response, "Browse the ebook library")
-        self.assertContains(response, "Learn programming")
-
     def test_old_ebooks_section_removed_from_home(self):
         response = self.client.get("/")
 

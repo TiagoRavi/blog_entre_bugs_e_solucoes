@@ -5,8 +5,8 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
 ## Estrutura
 
 - `config/`: settings em `settings/base.py`, `dev.py`, `prod.py` e `test.py`. O `urls.py` raiz cuida de sitemap, robots, ads.txt, IndexNow, `/health/` e upload do TinyMCE.
-- `blog/`: o núcleo. Models `Post`, `Category`, `PostTranslation` (en/es), `FAQ` e `CTA`. Também tem os sitemaps do site inteiro, os context processors (`seo`, `monetization`, menu), os signals de cache e IndexNow, a tag `{% adsense_slot %}` (`templatetags/monetization.py`) e o comando `create_admin`.
-- `pages/`: páginas institucionais e legais (sem models), troca de idioma (`pages/language.py`) e handlers 404/500.
+- `blog/`: o núcleo. Models `Post`, `Category`, `FAQ` e `CTA`. `PostTranslation` é legado: as traduções foram removidas e o model só existe para redirecionar os endereços antigos. Também tem os sitemaps do site inteiro, os context processors (`seo`, `monetization`, menu), os signals de cache e IndexNow, a tag `{% adsense_slot %}` (`templatetags/monetization.py`) e o comando `create_admin`.
+- `pages/`: páginas institucionais e legais (sem models), redirecionamentos 301 dos antigos `/en/` e `/es/` (`pages/legacy.py`) e handlers 404/500.
 - `ebooks/`: catálogo de ebooks gratuitos (Google Drive) e pagos (próprios ou de afiliado).
 - `parceiros/`: banners de afiliado (imagem + link). "Topo / carrossel" vira a vitrine (até 5 ofertas, `static/js/vitrine.js`, imagens 4:1 e 8:5 no celular) no topo dos artigos, abaixo da hero na home e no topo do blog e das categorias. "Meio do conteúdo" e "Barra lateral" mostram um banner cada, só nos artigos. A escolha fica em `parceiros/selectors.py`: fixado no post, depois categoria, depois geral; maior prioridade primeiro e empates sorteados. Home e blog usam só os gerais.
 - `newsletter/`: model `Subscriber` e um endpoint de inscrição. O formulário do site envia direto para a Brevo e não usa esse endpoint.
@@ -17,15 +17,10 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
 - **Acesso a dados via selectors** (`<app>/selectors.py`). As views só tratam HTTP.
 - **Post publicado** = `status="published"` e `published_at <= now`. Use `Post.objects.published()` ou os selectors. Uma data futura agenda o post.
 - `Post.save()` gera slug e resumo, sincroniza `published_at` e normaliza o ID do YouTube. Não duplique essa lógica.
-- `Post.get_absolute_url()` sempre retorna a URL em português, mesmo com outro idioma ativo. Para URLs de tradução, use `/<lang>/posts/<slug-traduzido>/`.
-- **i18n:**
-  - pt-br não tem prefixo; en/es usam `/en/` e `/es/`.
-  - `blog` usa `i18n_patterns`.
-  - `pages` tem URLs escritas à mão por idioma, que também precisam ser registradas em `PAGE_ROUTES`.
-  - Traduções de artigos ficam em `PostTranslation`; textos de interface ficam em `locale/`.
-  - Strings novas em `{% translate %}` aparecem em português nas páginas en/es até rodar `makemessages` e traduzir.
-- **Cache:** as views públicas usam `cache_page`. Os signals limpam o cache inteiro quando um Post, uma tradução ou uma categoria muda.
-- **Nunca coloque `{% csrf_token %}` em template público** (cabeçalho, sidebar, listagens, post). O token faz a resposta variar por cookie, o que anula o cache, e vaza para terceiros quando o form aponta para fora (ex.: Brevo). A troca de idioma usa GET por esse motivo. O teste `CacheablePagesTest` garante isso.
+- `Post.get_absolute_url()` retorna a URL do artigo (`/posts/<slug>/`).
+- **Idioma:** o site é só em português (`LANGUAGES` tem só `pt-br`, sem `LocaleMiddleware` nem `i18n_patterns`). As versões em inglês e espanhol foram removidas em 12/2026. Qualquer `/en/...` ou `/es/...` passa por `pages/legacy.py`: 301 para a página equivalente em português, ou 404. Não recrie traduções nem `hreflang`. As tags `{% translate %}` que sobraram nos templates são inofensivas.
+- **Cache:** as views públicas usam `cache_page`. Os signals limpam o cache inteiro quando um Post, uma categoria ou um ebook muda.
+- **Nunca coloque `{% csrf_token %}` em template público** (cabeçalho, sidebar, listagens, post). O token faz a resposta variar por cookie, o que anula o cache, e vaza para terceiros quando o form aponta para fora (ex.: Brevo). O teste `CacheablePagesTest` garante isso.
 - **Nunca leia cookies no template** (ex.: `request.COOKIES`) em página cacheada. A versão cacheada vale para todos os visitantes. O vídeo do YouTube é inserido por JavaScript (`static/js/cookies.js`).
 - **Monetização:**
   - Os IDs de AdSense e GA vêm do settings (`ADSENSE_CLIENT_ID`, `GA_MEASUREMENT_ID`, `ADSENSE_SLOTS`). Em dev e test eles ficam vazios e nenhum script de anúncio carrega. Nunca escreva IDs direto no template.
@@ -77,10 +72,6 @@ docker volume create entre_bugs_e_solucoes_postgres_data
 docker volume create entre_bugs_e_solucoes_static_volume
 docker compose up -d --build
 docker compose exec web python manage.py createsuperuser
-
-# Traduções de interface (precisa do gettext)
-python manage.py makemessages -l en -l es
-python manage.py compilemessages
 ```
 
 ## Deploy

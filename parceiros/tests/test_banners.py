@@ -8,7 +8,7 @@ from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 from PIL import Image
 
-from blog.models import Category, Post, PostTranslation
+from blog.models import Category, Post
 from parceiros.models import Banner
 from parceiros.selectors import MAX_SLIDES, get_banners_for_post, get_carousel_banners
 from parceiros.utils import insert_after_paragraph
@@ -74,6 +74,21 @@ class InsertAfterParagraphTest(SimpleTestCase):
         html = '<p>1<br>a<img src="x"></p><!-- <p> --><p>2</p><p>3</p><p>4</p>'
 
         self.assertIn("<p>3</p>[X]", insert_after_paragraph(html, "[X]"))
+
+    def test_goes_before_next_heading_not_mid_sentence(self):
+        # Caso real: o 3º parágrafo termina em "como:" e o exemplo vem depois.
+        html = (
+            "<p>1</p><p>2</p><p>Comandos como:</p><pre><code>pwd</code></pre>"
+            "<p>pareciam palavras.</p><h2>Próxima seção</h2><p>5</p>"
+        )
+        result = insert_after_paragraph(html, "[X]")
+
+        self.assertIn("<p>pareciam palavras.</p>[X]<h2>Próxima seção</h2>", result)
+        self.assertIn("<p>Comandos como:</p><pre>", result)
+
+    def test_heading_before_third_paragraph_is_ignored(self):
+        html = "<h2>Intro</h2><p>1</p><p>2</p><p>3</p><h2>Seção</h2>"
+        self.assertIn("<p>3</p>[X]<h2>Seção</h2>", insert_after_paragraph(html, "[X]"))
 
     def test_short_text_gets_banner_at_end(self):
         self.assertEqual(insert_after_paragraph("<p>1</p>", "[X]"), "<p>1</p>[X]")
@@ -193,17 +208,6 @@ class BannerRenderingTest(TestCase):
 
         self.assertNotContains(response, "recomendacao")
         self.assertNotContains(response, "affiliate-disclosure")
-
-    def test_translation_uses_original_category(self):
-        PostTranslation.objects.create(
-            post=self.post, language="en", title="Hi", slug="hi", content=CONTENT
-        )
-        make_banner(name="Global", categories=[self.category], language="en")
-
-        response = self.client.get("/en/posts/hi/")
-
-        self.assertContains(response, "recomendacao--content")
-
 
 # ======================================================
 # CACHE E ADMIN

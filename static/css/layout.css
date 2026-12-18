@@ -559,13 +559,4 @@ regras acima.
     padding-top: 0;
     border-top: 0;
   }
-
-  .language-selector {
-    width: 100%;
-    margin: var(--space-md) 0 0;
-  }
-
-  .language-selector select {
-    width: 100%;
-  }
 }

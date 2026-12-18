@@ -90,87 +90,6 @@ class AuthorPageTest(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
-class TranslationSeoTest(TestCase):
-    def setUp(self):
-        self.category = Category.objects.create(name="Web")
-        self.post = make_post(self.category, title="Artigo principal")
-        self.related = make_post(self.category, title="Artigo relacionado")
-
-        PostTranslation.objects.create(
-            post=self.post,
-            language="en",
-            title="Main article",
-            slug="main-article",
-            content="<p>Content</p>",
-        )
-        PostTranslation.objects.create(
-            post=self.related,
-            language="en",
-            title="Related article",
-            slug="related-article",
-            content="<p>Content</p>",
-        )
-
-    def test_related_posts_use_translated_title_and_url(self):
-        response = self.client.get("/en/posts/main-article/")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Related article")
-        self.assertContains(response, 'href="/en/posts/related-article/"')
-
-    def test_hreflang_alternates(self):
-        response = self.client.get(self.post.get_absolute_url())
-
-        self.assertContains(response, 'hreflang="en"')
-        self.assertContains(response, 'hreflang="x-default"')
-
-
-class LanguageSwitchTest(TestCase):
-    def setUp(self):
-        category = Category.objects.create(name="Web")
-        self.post = make_post(category, title="Artigo", slug="artigo")
-        PostTranslation.objects.create(
-            post=self.post,
-            language="es",
-            title="Artículo",
-            slug="articulo",
-            content="<p>Contenido</p>",
-        )
-
-    def test_get_switches_post_language(self):
-        response = self.client.get(
-            "/i18n/switch/",
-            {"language": "es", "current_path": "/posts/artigo/"},
-        )
-
-        self.assertRedirects(
-            response,
-            "/es/posts/articulo/",
-            fetch_redirect_response=False,
-        )
-
-    def test_get_switches_institutional_page(self):
-        response = self.client.get(
-            "/i18n/switch/",
-            {"language": "en", "current_path": "/contato/"},
-        )
-
-        self.assertRedirects(response, "/en/contact/", fetch_redirect_response=False)
-
-    def test_post_still_supported(self):
-        response = self.client.post(
-            "/i18n/switch/",
-            {"language": "pt-br", "current_path": "/es/posts/articulo/"},
-        )
-
-        self.assertRedirects(response, "/posts/artigo/", fetch_redirect_response=False)
-
-    def test_without_language_goes_home(self):
-        response = self.client.get("/i18n/switch/")
-
-        self.assertRedirects(response, "/", fetch_redirect_response=False)
-
-
 class SiteChromeTest(TestCase):
     def test_footer_shows_current_year(self):
         response = self.client.get("/blog/")
@@ -257,10 +176,3 @@ class MetaDescriptionTest(TestCase):
         self.assertLessEqual(len(meta_text("<p>" + "palavra " * 60 + "</p>")), 155)
 
 
-class HomeHreflangTest(TestCase):
-    def test_home_lists_language_versions(self):
-        response = self.client.get("/")
-
-        for language in ("pt-BR", "en", "es", "x-default"):
-            self.assertContains(response, f'hreflang="{language}"')
-        self.assertContains(response, '/en/"')

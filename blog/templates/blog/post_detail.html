@@ -5,15 +5,13 @@
 {% load monetization %}
 {% load parceiros %}
 
-{% block html_lang %}{% if translation %}{{ translation.language }}{% else %}pt-BR{% endif %}{% endblock %}
-
 {% block title %}{{ post.title }}{% endblock %}
 
 {% block meta_description %}{{ post.excerpt|default:post.content|meta_text }}{% endblock %}
 
-{% block canonical %}{{ site_url }}{% if translation %}/{{ translation.language }}{% endif %}/posts/{% if translation %}{{ translation.slug }}{% else %}{{ original_post.slug|default:post.slug }}{% endif %}/{% endblock %}
+{% block canonical %}{{ canonical_url }}{% endblock %}
 
-{% block og_url %}{{ site_url }}{% if translation %}/{{ translation.language }}{% endif %}/posts/{% if translation %}{{ translation.slug }}{% else %}{{ original_post.slug|default:post.slug }}{% endif %}/{% endblock %}
+{% block og_url %}{{ canonical_url }}{% endblock %}
 
 {% block og_type %}article{% endblock %}
 
@@ -45,16 +43,6 @@
 
 {% block extra_head %}
 {{ block.super }}
-
-{% for alternate in language_alternates %}
-<link rel="alternate" hreflang="{{ alternate.language }}" href="{{ alternate.url }}">
-{% endfor %}
-
-<link
-    rel="alternate"
-    hreflang="x-default"
-    href="{{ site_url }}/posts/{{ original_post.slug|default:post.slug }}/"
->
 
 <script type="application/ld+json">{{ structured_data }}</script>
 {% endblock %}

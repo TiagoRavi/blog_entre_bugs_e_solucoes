@@ -86,53 +86,6 @@
 
       {% include "includes/search_bar.html" %}
 
-      <!-- Seletor de idioma -->
-      <form
-        action="{% url 'switch_language' %}"
-        method="get"
-        class="language-selector"
-      >
-
-        <input
-          type="hidden"
-          name="current_path"
-          value="{{ request.path }}"
-        >
-
-        {% get_current_language as CURRENT_LANGUAGE %}
-
-        <label for="language-select" class="sr-only">
-          {% translate "Selecionar idioma" %}
-        </label>
-
-        <select
-          id="language-select"
-          name="language"
-          onchange="this.form.submit()"
-        >
-          <option
-            value="pt-br"
-            {% if CURRENT_LANGUAGE == "pt-br" %}selected{% endif %}
-          >
-            🇧🇷 Português
-          </option>
-
-          <option
-            value="en"
-            {% if CURRENT_LANGUAGE == "en" %}selected{% endif %}
-          >
-            🇺🇸 English
-          </option>
-
-          <option
-            value="es"
-            {% if CURRENT_LANGUAGE == "es" %}selected{% endif %}
-          >
-            🇪🇸 Español
-          </option>
-        </select>
-      </form>
-
     </nav>
 
   </div>
