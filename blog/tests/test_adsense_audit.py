@@ -215,3 +215,18 @@ class TrimCodeBlocksTest(SimpleTestCase):
         html = "<pre><code>a\n\nb</code></pre>"
 
         self.assertEqual(trim_code_blocks(html), html)
+
+
+class EmptyHeadingTest(TestCase):
+    def test_image_only_heading_becomes_paragraph(self):
+        from blog.utils.content import prepare_content
+
+        html = prepare_content(
+            '<h2><a href="/ebooks/x/"><img src="https://res.cloudinary.com/a.webp" alt="Banner"></a></h2>'
+            "<h2>Título de verdade</h2><h3>&nbsp;</h3>"
+        )
+
+        self.assertIn('<p><a href="/ebooks/x/"><img', html)
+        self.assertIn("<h2>Título de verdade</h2>", html)
+        self.assertNotIn("<h3>", html)
+        self.assertEqual(html.count("<h2"), 1)

@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
 
 from blog.models import Category, Post, PostRedirect
 
@@ -138,3 +139,151 @@ class PostRedirectAdminTest(TestCase):
             self.client.get(reverse("admin:blog_postredirect_changelist")).status_code, 200
         )
         self.assertEqual(self.client.get(reverse("admin:blog_postredirect_add")).status_code, 200)
+
+
+class RenamedCategoryRedirectTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        Category.objects.create(name="HTML, CSS e JavaScript", slug="html-css-e-javascript")
+
+    def test_old_category_slug_redirects_keeping_query(self):
+        response = self.client.get("/categoria/html-e-css/?page=2")
+
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response["Location"], "/categoria/html-css-e-javascript/?page=2")
+
+    def test_unknown_category_is_still_404(self):
+        self.assertEqual(self.client.get("/categoria/django/").status_code, 404)
+
+
+class SlugChangeRedirectTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.category = Category.objects.create(name="Python")
+
+    def test_changing_slug_of_published_post_keeps_old_url_working(self):
+        post = make_post(self.category, title="Funções", slug="funcoes-antigo")
+
+        post.slug = "funcoes-em-python"
+        post.save()
+
+        response = self.client.get("/posts/funcoes-antigo/")
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response["Location"], "/posts/funcoes-em-python/")
+        self.assertEqual(self.client.get("/posts/funcoes-em-python/").status_code, 200)
+
+    def test_changing_slug_of_draft_creates_no_redirect(self):
+        post = make_post(self.category, slug="rascunho", status=Post.Status.DRAFT)
+
+        post.slug = "rascunho-novo"
+        post.save()
+
+        self.assertFalse(PostRedirect.objects.exists())
+
+    def test_renaming_back_reclaims_the_slug(self):
+        post = make_post(self.category, slug="original")
+        post.slug = "novo"
+        post.save()
+
+        post.slug = "original"
+        post.save()
+
+        # "original" é do artigo de novo (200); "novo" leva a ele.
+        self.assertEqual(self.client.get("/posts/original/").status_code, 200)
+        self.assertEqual(
+            list(PostRedirect.objects.values_list("old_slug", flat=True)), ["novo"]
+        )
+
+    def test_two_renames_point_both_old_urls_to_the_final_one(self):
+        post = make_post(self.category, slug="v1")
+        post.slug = "v2"
+        post.save()
+        post.slug = "v3"
+        post.save()
+
+        for old in ("v1", "v2"):
+            response = self.client.get(f"/posts/{old}/")
+            self.assertEqual(response.status_code, 301)
+            self.assertEqual(response["Location"], "/posts/v3/")
+
+
+class SimilarPostWarningTest(TestCase):
+    def setUp(self):
+        self.category = Category.objects.create(name="Python")
+        self.existing = make_post(
+            self.category, title="Operadores Lógicos em Python: Aprenda and, or e not na Prática"
+        )
+        self.admin = User.objects.create_superuser("admin", "admin@example.com", "senha-forte-123")
+        self.client.force_login(self.admin)
+
+    def _create(self, title):
+        return self.client.post(
+            reverse("admin:blog_post_add"),
+            {
+                "title": title,
+                "slug": slugify(title),
+                "content": "<p>Texto</p>",
+                "excerpt": "",
+                "status": Post.Status.DRAFT,
+                "category": self.category.pk,
+                "author": self.admin.pk,
+                "published_at_0": "",
+                "published_at_1": "",
+                "youtube_video_id": "",
+                "featured_image": "",
+                "faqs-TOTAL_FORMS": "0",
+                "faqs-INITIAL_FORMS": "0",
+                "Post_ctas-TOTAL_FORMS": "0",
+                "Post_ctas-INITIAL_FORMS": "0",
+            },
+            follow=True,
+        )
+
+    def test_similar_title_shows_warning_but_saves(self):
+        response = self._create("Operadores Lógicos: entenda AND, OR e NOT na programação")
+
+        self.assertTrue(Post.objects.filter(title__startswith="Operadores Lógicos:").exists())
+        self.assertContains(response, "já existe artigo com título parecido")
+
+    def test_different_title_has_no_warning(self):
+        response = self._create("Operadores Aritméticos em Python")
+
+        self.assertTrue(Post.objects.filter(title="Operadores Aritméticos em Python").exists())
+        self.assertNotContains(response, "já existe artigo com título parecido")
+
+
+class TitleSimilarityTest(TestCase):
+    def test_pairs(self):
+        from blog.utils.similarity import titles_overlap
+
+        self.assertTrue(
+            titles_overlap(
+                "Funções em Python: Guia Prático para Iniciantes",
+                "Funções em Python: Exemplos Práticos do Básico ao Avançado",
+            )
+        )
+        self.assertFalse(
+            titles_overlap(
+                "Criando um Sistema de Menus em Python com Funções, Listas",
+                "Funções em Python: Guia Prático para Iniciantes",
+            )
+        )
+        self.assertFalse(
+            titles_overlap(
+                "Operadores Aritméticos em Python: Guia Completo para Iniciantes",
+                "Operadores Lógicos em Python: Aprenda and, or e not na Prática",
+            )
+        )
+
+
+class CategorySitemapTest(TestCase):
+    def test_empty_category_is_left_out(self):
+        cache.clear()
+        python = Category.objects.create(name="Python", slug="python")
+        Category.objects.create(name="Django", slug="django")
+        make_post(python)
+
+        content = self.client.get("/sitemap.xml").content.decode()
+
+        self.assertIn("/categoria/python/", content)
+        self.assertNotIn("/categoria/django/", content)

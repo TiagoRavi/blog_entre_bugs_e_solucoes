@@ -39,7 +39,8 @@ Blog "Entre Bugs e Soluções" (entrebugsesolucoes.com.br). Django 5.2, Python 3
   - O container roda como o usuário `app`: o `entrypoint.sh` começa como root só para ajustar o dono de `/app/staticfiles` e troca de usuário com `setpriv`.
 - **SEO:**
   - Todo objeto com URL pública entra no sitemap (`blog/sitemaps.py`).
-  - Para juntar dois artigos, cadastre um `PostRedirect` (admin: "Redirecionamentos de artigos") do slug que sai para o artigo que fica. Ele vale antes do artigo antigo (mesmo publicado), tira o slug antigo do sitemap, limpa o cache e avisa o IndexNow. O destino precisa estar publicado. Não troque o slug de um post publicado sem criar um `PostRedirect`.
+  - Para juntar dois artigos, cadastre um `PostRedirect` (admin: "Redirecionamentos de artigos") do slug que sai para o artigo que fica. Ele vale antes do artigo antigo (mesmo publicado), tira o slug antigo do sitemap, limpa o cache e avisa o IndexNow. O destino precisa estar publicado. Trocar o slug de um post publicado cria o `PostRedirect` sozinho (`blog/signals.py`). Categorias renomeadas vão em `CategoryPostListView.RENAMED`.
+  - **Sem conteúdo duplicado:** ao salvar um post, o admin avisa se já existe outro com título parecido (`blog/utils/similarity.py`, `get_similar_posts`). Antes de criar um post, procure um existente com a mesma intenção de busca e prefira melhorá-lo. Categoria sem post publicado fica fora do sitemap.
   - O post tem JSON-LD (`BlogPosting` + `FAQPage`) gerado em `build_structured_data` (`blog/views.py`).
   - Páginas de busca recebem `noindex` pelo bloco `meta_robots`.
 - Só existe um `<main>` por página, e ele fica no `base.html`. Templates filhos usam `<div>`/`<article>`.

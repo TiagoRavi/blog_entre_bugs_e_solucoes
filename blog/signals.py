@@ -3,7 +3,7 @@ import threading
 from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
 from ebooks.models import Ebook, EbookCategory
@@ -83,3 +83,35 @@ def indexnow_on_redirect(sender, instance: PostRedirect, **kwargs):
     # Avisa que o endereço antigo mudou (agora é 301) e o destino.
     urls = [f"/posts/{instance.old_slug}/", instance.post.get_absolute_url()]
     transaction.on_commit(lambda: _submit_in_background(urls))
+
+
+
+# ======================================================
+# SLUG ALTERADO → REDIRECIONAMENTO AUTOMÁTICO
+# ======================================================
+@receiver(pre_save, sender=Post)
+def remember_old_slug(sender, instance: Post, **kwargs):
+    instance._old_slug = None
+    if instance.pk:
+        old = Post.objects.filter(pk=instance.pk).values("slug", "status").first()
+        if old and old["status"] == Post.Status.PUBLISHED:
+            instance._old_slug = old["slug"]
+
+
+@receiver(post_save, sender=Post)
+def redirect_old_slug(sender, instance: Post, created, **kwargs):
+    """
+    Trocar o slug de um artigo publicado quebraria o endereço que o Google
+    e os leitores já conhecem. O endereço antigo passa a redirecionar (301)
+    para o novo. Se o novo slug era um endereço redirecionado, ele volta a
+    ser deste artigo.
+    """
+    old_slug = getattr(instance, "_old_slug", None)
+
+    PostRedirect.objects.filter(old_slug=instance.slug).delete()
+
+    if old_slug and old_slug != instance.slug:
+        PostRedirect.objects.update_or_create(
+            old_slug=old_slug,
+            defaults={"post": instance},
+        )

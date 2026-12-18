@@ -6,6 +6,7 @@ passam a sair corrigidos sem precisar editar um por um no admin.
 """
 
 import re
+from html import unescape
 from functools import lru_cache
 
 import nh3
@@ -101,6 +102,26 @@ def demote_h1(html: str) -> str:
     return H1_CLOSE.sub("</h2>", html)
 
 
+HEADING = re.compile(r"<h([2-6])(?:\s[^>]*)?>(.*?)</h\1\s*>", re.IGNORECASE | re.DOTALL)
+TAGS = re.compile(r"<[^>]+>")
+
+
+def unwrap_empty_headings(html: str) -> str:
+    """
+    Troca por <p> os títulos (h2 a h6) sem texto, só com imagem ou link.
+
+    O editor às vezes deixa um banner dentro de um <h2>. Para o Google e
+    para leitores de tela isso é um título vazio, e o sumário do post
+    (post-toc.js) ganha um item em branco. A imagem continua no lugar.
+    """
+
+    def replace(match):
+        text = unescape(TAGS.sub("", match.group(2))).replace("\xa0", " ").strip()
+        return match.group(0) if text else f"<p>{match.group(2)}</p>"
+
+    return HEADING.sub(replace, html or "")
+
+
 # ======================================================
 # BLOCOS DE CÓDIGO
 # ======================================================
@@ -183,4 +204,6 @@ def sanitize_html(html: str) -> str:
 
 def prepare_content(html: str) -> str:
     # demote_h1 antes: <h1> não está na lista e perderia a tag.
-    return mark_affiliate_links(trim_code_blocks(sanitize_html(demote_h1(html))))
+    return mark_affiliate_links(
+        trim_code_blocks(unwrap_empty_headings(sanitize_html(demote_h1(html))))
+    )

@@ -325,6 +325,20 @@ class CategoryPostListView(ListView):
     context_object_name = "posts"
     paginate_by = 9
 
+    # Categorias renomeadas: o endereço antigo (que o Google já conhece)
+    # leva à categoria atual com 301.
+    RENAMED = {
+        "html-e-css": "html-css-e-javascript",
+    }
+
+    def get(self, request, *args, **kwargs):
+        new_slug = self.RENAMED.get(kwargs["slug"])
+        if new_slug:
+            url = reverse("blog:category_posts", args=[new_slug])
+            query = request.META.get("QUERY_STRING", "")
+            return HttpResponsePermanentRedirect(url + (f"?{query}" if query else ""))
+        return super().get(request, *args, **kwargs)
+
     def get_queryset(self):
         return get_posts_by_category(self.kwargs["slug"])
 
