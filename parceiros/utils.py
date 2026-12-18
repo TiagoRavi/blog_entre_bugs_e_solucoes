@@ -15,19 +15,25 @@ PARAGRAPH = 3
 
 def insert_after_paragraph(html: str, snippet: str, paragraph: int = PARAGRAPH) -> str:
     """
-    Insere `snippet` depois do N-ésimo parágrafo de primeiro nível.
+    Insere `snippet` no fim da seção em que cai o N-ésimo parágrafo.
+
+    O banner entra logo antes do primeiro <h2> de primeiro nível que
+    vem depois do N-ésimo parágrafo. Assim ele nunca separa uma frase
+    do exemplo que ela apresenta ("como:" + bloco de código).
 
     Parágrafos dentro de listas, tabelas, citações ou blocos de código
-    não contam, para o banner não cair no meio deles. Se o texto tiver
-    menos parágrafos, o banner vai para o fim.
+    não contam. Sem <h2> depois do parágrafo, o banner entra logo após
+    ele; com menos parágrafos, vai para o fim.
     """
     if not snippet:
         return html
 
+    html = html or ""
     depth = 0
     count = 0
+    after_paragraph = None
 
-    for match in TAG.finditer(html or ""):
+    for match in TAG.finditer(html):
         closing, name, self_closing = match.groups()
 
         if name is None:  # comentário
@@ -39,6 +45,8 @@ def insert_after_paragraph(html: str, snippet: str, paragraph: int = PARAGRAPH) 
             continue
 
         if not closing:
+            if name == "h2" and depth == 0 and after_paragraph is not None:
+                return html[: match.start()] + snippet + html[match.start() :]
             depth += 1
             continue
 
@@ -47,6 +55,9 @@ def insert_after_paragraph(html: str, snippet: str, paragraph: int = PARAGRAPH) 
         if name == "p" and depth == 0:
             count += 1
             if count == paragraph:
-                return html[: match.end()] + snippet + html[match.end() :]
+                after_paragraph = match.end()
 
-    return (html or "") + snippet
+    if after_paragraph is not None:
+        return html[:after_paragraph] + snippet + html[after_paragraph:]
+
+    return html + snippet

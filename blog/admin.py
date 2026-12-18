@@ -1,7 +1,6 @@
 from django.contrib import admin
 from .models import (
     Post,
-    PostTranslation,
     Category,
     FAQ,
     CTA,
@@ -31,16 +30,6 @@ class FAQInline(admin.TabularInline):
     ordering = ("order",)
     fields = ("question", "answer", "order")
 
-
-# ======================================================
-# FAQ INLINE DAS TRADUÇÕES
-# ======================================================
-class TranslationFAQInline(admin.TabularInline):
-    model = FAQ
-    fk_name = "translation"
-    extra = 1
-    ordering = ("order",)
-    fields = ("question", "answer", "order")
 
 # ======================================================
 # CTA INLINE (SEO)
@@ -163,39 +152,3 @@ class CTAAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "is_affiliate")
     search_fields = ("title", "anchor_text", "url")
     ordering = ("-created_at",)
-
-
-# ======================================================
-# POST TRANSLATION ADMIN
-# ======================================================
-@admin.register(PostTranslation)
-class PostTranslationAdmin(admin.ModelAdmin):
-    inlines = [TranslationFAQInline]
-
-    list_display = (
-        "title",
-        "post",
-        "language",
-        "slug",
-        "updated_at",
-    )
-
-    list_filter = ("language",)
-    search_fields = (
-        "title",
-        "slug",
-        "post__title",
-    )
-
-    autocomplete_fields = ("post",)
-
-    fields = (
-        "post",
-        "language",
-        "title",
-        "slug",
-        "excerpt",
-        "content",
-    )
-
-    prepopulated_fields = {"slug": ("title",)}

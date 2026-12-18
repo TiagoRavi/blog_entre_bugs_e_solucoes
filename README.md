@@ -125,8 +125,8 @@ Opcionais:
 
 ```
 config/            settings (base, dev, prod, test), urls, upload do TinyMCE
-blog/              posts, categorias, traduções, FAQ, CTAs, SEO, sitemap
-pages/             páginas institucionais e troca de idioma
+blog/              posts, categorias, FAQ, CTAs, SEO, sitemap
+pages/             páginas institucionais e redirecionamentos de /en/ e /es/
 ebooks/            catálogo de ebooks
 newsletter/        model de inscritos (o formulário do site usa a Brevo)
 templates/         base, includes globais, páginas legais

@@ -98,7 +98,6 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",  # NOVO
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -173,14 +172,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # ======================================================
 LANGUAGE_CODE = "pt-br"
 
+# Só português. As versões em inglês e espanhol foram removidas em
+# 12/2026; os endereços antigos redirecionam (pages/legacy.py).
 LANGUAGES = [
     ("pt-br", "Português"),
-    ("en", "English"),
-    ("es", "Español"),
-]
-
-LOCALE_PATHS = [
-    BASE_DIR / "locale",
 ]
 
 TIME_ZONE = "America/Sao_Paulo"

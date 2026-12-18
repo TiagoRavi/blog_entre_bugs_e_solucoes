@@ -9,7 +9,7 @@ from django.dispatch import receiver
 from ebooks.models import Ebook, EbookCategory
 
 from .indexnow import submit_to_indexnow
-from .models import Category, Post, PostTranslation
+from .models import Category, Post
 
 
 # ======================================================
@@ -28,8 +28,6 @@ def clear_public_cache() -> None:
 
 @receiver(post_save, sender=Post)
 @receiver(post_delete, sender=Post)
-@receiver(post_save, sender=PostTranslation)
-@receiver(post_delete, sender=PostTranslation)
 @receiver(post_save, sender=Category)
 @receiver(post_delete, sender=Category)
 @receiver(post_save, sender=Ebook)
@@ -43,16 +41,6 @@ def invalidate_cache(sender, **kwargs):
 # ======================================================
 # INDEXNOW
 # ======================================================
-def _post_urls(post: Post) -> list[str]:
-    """URLs públicas do artigo original e de suas traduções."""
-    urls = [post.get_absolute_url()]
-
-    for translation in post.translations.all():
-        urls.append(f"/{translation.language}/posts/{translation.slug}/")
-
-    return urls
-
-
 def _submit_in_background(urls: list[str]) -> None:
     """
     Envia ao IndexNow sem bloquear o save no admin
@@ -74,17 +62,8 @@ def indexnow_on_save(sender, instance: Post, **kwargs):
     if instance.status != Post.Status.PUBLISHED:
         return
 
-    urls = _post_urls(instance)
+    urls = [instance.get_absolute_url()]
     transaction.on_commit(lambda: _submit_in_background(urls))
-
-
-@receiver(post_save, sender=PostTranslation)
-def indexnow_on_translation_save(sender, instance: PostTranslation, **kwargs):
-    if instance.post.status != Post.Status.PUBLISHED:
-        return
-
-    url = f"/{instance.language}/posts/{instance.slug}/"
-    transaction.on_commit(lambda: _submit_in_background([url]))
 
 
 @receiver(post_delete, sender=Post)

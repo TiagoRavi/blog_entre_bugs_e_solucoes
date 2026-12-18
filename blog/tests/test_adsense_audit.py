@@ -2,7 +2,7 @@
 
 from django.test import SimpleTestCase, TestCase, override_settings
 
-from blog.models import CTA, Category, Post, PostTranslation
+from blog.models import CTA, Category, Post
 from blog.utils.content import (
     trim_code_blocks,
     contains_affiliate_links,
@@ -100,21 +100,6 @@ class PostContentRenderingTest(TestCase):
         self.assertContains(response, "affiliate-disclosure")
         self.assertContains(response, "<h1", count=1)
         self.assertContains(response, "<h2>Título extra</h2>")
-
-    def test_translation_with_affiliate_link_shows_disclosure(self):
-        post = make_post(self.category)
-        PostTranslation.objects.create(
-            post=post,
-            language="en",
-            title="Review",
-            slug="review",
-            content='<p><a href="https://link.amazon/abc">Buy</a></p>',
-        )
-
-        response = self.client.get("/en/posts/review/")
-
-        self.assertContains(response, "affiliate-disclosure")
-        self.assertContains(response, 'rel="sponsored nofollow noopener"')
 
     def test_affiliate_cta_shows_disclosure(self):
         post = make_post(self.category)

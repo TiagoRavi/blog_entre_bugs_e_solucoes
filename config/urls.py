@@ -1,17 +1,15 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path, re_path
 from django.conf import settings
 from django.conf.urls.static import static
-from django.conf.urls.i18n import i18n_patterns
 from django.views.generic import TemplateView
 from django.http import HttpResponse, HttpResponsePermanentRedirect, JsonResponse
 from django.contrib.sitemaps.views import sitemap
 from django.contrib.staticfiles.storage import staticfiles_storage
-from pages.language import switch_language
+from pages.legacy import legacy_language_redirect
 
 from blog.sitemaps import (
     PostSitemap,
-    PostTranslationSitemap,
     CategorySitemap,
     EbookCategorySitemap,
     EbookSitemap,
@@ -75,7 +73,6 @@ def ads_txt(_request):
 sitemaps = {
     "main": MainPagesSitemap,
     "posts": PostSitemap,
-    "post_translations": PostTranslationSitemap,
     "categories": CategorySitemap,
     "ebook_categories": EbookCategorySitemap,
     "ebooks": EbookSitemap,
@@ -91,9 +88,8 @@ urlpatterns = [
     # ADMIN
     path("admin/", admin.site.urls),
 
-    # INTERNACIONALIZAÇÃO
-    path("i18n/switch/", switch_language, name="switch_language"),
-    path("i18n/", include("django.conf.urls.i18n")),
+    # VERSÕES ANTIGAS EM INGLÊS E ESPANHOL (removidas): 301 para o português
+    re_path(r"^(?P<language>en|es)/(?P<rest>.*)$", legacy_language_redirect),
 
     # HEALTHCHECK
     path("health/", healthcheck, name="healthcheck"),
@@ -130,7 +126,7 @@ urlpatterns = [
     path("tinymce/upload/", tinymce_upload, name="tinymce-upload"),
     path("tinymce/", include("tinymce.urls")),
 
-    # EBOOKS E NEWSLETTER MANTIDOS SEM PREFIXO DE IDIOMA
+    # EBOOKS E NEWSLETTER
     path("ebooks/", include("ebooks.urls")),
     path("newsletter/", include("newsletter.urls")),
 
@@ -143,17 +139,10 @@ urlpatterns = [
 # ROTAS PÚBLICAS
 # =========================================================
 
-# Páginas institucionais com caminhos explícitos por idioma
 urlpatterns += [
     path("", include("pages.urls")),
-]
-
-# Blog internacionalizado:
-# Português sem prefixo; inglês com /en/; espanhol com /es/
-urlpatterns += i18n_patterns(
     path("", include("blog.urls")),
-    prefix_default_language=False,
-)
+]
 
 
 # =========================================================
