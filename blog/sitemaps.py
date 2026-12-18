@@ -26,7 +26,9 @@ class CategorySitemap(Sitemap):
     priority = 0.5
 
     def items(self):
-        return Category.objects.all()
+        # Categoria vazia é página fina: fica fora do sitemap.
+        published = Post.objects.published().values("category_id")
+        return Category.objects.filter(pk__in=published).order_by("name")
 
 
 class EbookCategorySitemap(Sitemap):

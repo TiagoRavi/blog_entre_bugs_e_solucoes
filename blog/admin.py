@@ -1,4 +1,6 @@
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.urls import reverse
+from django.utils.html import format_html, format_html_join
 from .models import (
     Post,
     PostRedirect,
@@ -6,6 +8,7 @@ from .models import (
     FAQ,
     CTA,
 )
+from .selectors import get_similar_posts
 
 
 # ======================================================
@@ -54,6 +57,37 @@ class PostAdmin(admin.ModelAdmin):
     inlines = [FAQInline, CTAInline]
     
     exclude = ("ctas",)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+
+        # Aviso (não bloqueia): dois artigos com a mesma intenção
+        # disputam a mesma busca e enfraquecem um ao outro.
+        similar = get_similar_posts(obj.title, exclude_pk=obj.pk)
+        if similar:
+            links = format_html_join(
+                ", ",
+                '<a href="{}">{}</a> ({})',
+                (
+                    (
+                        reverse("admin:blog_post_change", args=[post.pk]),
+                        post.title,
+                        post.get_status_display(),
+                    )
+                    for post in similar
+                ),
+            )
+            self.message_user(
+                request,
+                format_html(
+                    "Atenção: já existe artigo com título parecido: {}. "
+                    "Se for o mesmo assunto, melhore o artigo existente em vez "
+                    "de publicar outro, ou junte os dois em "
+                    "Redirecionamentos de artigos.",
+                    links,
+                ),
+                level=messages.WARNING,
+            )
 
 
     list_display = (

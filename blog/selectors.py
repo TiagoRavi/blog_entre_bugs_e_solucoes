@@ -5,6 +5,7 @@ from typing import Optional
 from django.db.models import QuerySet
 
 from .models import Category, Post, PostRedirect
+from .utils.similarity import titles_overlap
 
 
 # ======================================================
@@ -94,6 +95,20 @@ def get_post_redirect_url(slug: str) -> Optional[str]:
         .first()
     )
     return redirect.post.get_absolute_url() if redirect else None
+
+
+def get_similar_posts(title: str, exclude_pk: Optional[int] = None) -> list[Post]:
+    """
+    Artigos (publicados ou rascunhos) com título parecido: provável mesma
+    intenção de busca. Usado no admin para avisar antes de duplicar.
+    Artigos já redirecionados para outro não contam.
+    """
+    posts = (
+        Post.objects.exclude(pk=exclude_pk)
+        .exclude(slug__in=PostRedirect.objects.values("old_slug"))
+        .only("pk", "title", "slug", "status")
+    )
+    return [post for post in posts if titles_overlap(title, post.title)]
 
 
 def get_posts_by_category(slug: str) -> QuerySet[Post]:
